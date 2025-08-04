@@ -1,6 +1,5 @@
 package controller;
 
-
 import model.PersonModel;
 import model.dto.AuthDTO;
 import model.dto.LoginDTO;
