@@ -1,8 +1,7 @@
 package model;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,9 +15,9 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-
-
 public class Study_HoursModel {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_study_hours;
     private double hours;
     private LocalDate dt_last_update;

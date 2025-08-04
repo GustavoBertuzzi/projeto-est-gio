@@ -11,8 +11,6 @@ import java.util.Optional;
 @Service
 public class Study_HoursService {
 
-
-
     @Autowired
     private Study_HoursRepository study_hoursRepository;
 
@@ -32,12 +30,13 @@ public class Study_HoursService {
         study_hoursRepository.deleteById(id);
     }
 
-    /* public Study_HoursModel update(Long id, Study_HoursModel dadosAtualizados){
+    public Study_HoursModel update(Long id, Study_HoursModel dadosAtualizados){
         return study_hoursRepository.findById(id).map(study_hoursModel -> {
             study_hoursModel.setHours(dadosAtualizados.getHours());
             study_hoursModel.setDt_last_update(dadosAtualizados.getDt_last_update());
+
             return study_hoursRepository.save(study_hoursModel);
         }).orElseThrow(() -> new RuntimeException("Registro de estudo não encontrado"));
-    } */
+    }
 
 }

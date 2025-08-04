@@ -29,13 +29,14 @@ public class MaterialService {
     public void deleteById(Long id) {
         materialRepository.deleteById(id);
     }
+
     public MaterialModel update(Long id, MaterialModel dadosAtualizados){
         return materialRepository.findById(id).map(materialModel -> {
             materialModel.setMaterial_code(dadosAtualizados.getMaterial_code());
             materialModel.setMaterial_name(dadosAtualizados.getMaterial_name());
+
             return materialRepository.save(materialModel);
-        }
-        ).orElseThrow(() -> new RuntimeException("Material não encontrado"));
+        }).orElseThrow(() -> new RuntimeException("Material não encontrado"));
     }
 }
 

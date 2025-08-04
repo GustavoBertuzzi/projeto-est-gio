@@ -19,12 +19,13 @@ public class Study_HoursController {
 
     public Study_HoursController (Study_HoursService study_HoursService){
         this.study_HoursService = study_HoursService;
-
     }
+
     @GetMapping("/get")
     public ResponseEntity<List<Study_HoursModel>>listar(){
         return ResponseEntity.ok(study_HoursService.findAll());
     }
+
     @GetMapping("/get/{id}")
     public ResponseEntity<Study_HoursModel>listar(@PathVariable Long id){
         return study_HoursService.findById(id)

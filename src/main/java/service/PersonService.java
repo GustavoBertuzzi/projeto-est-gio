@@ -13,7 +13,6 @@ import java.util.Optional;
 @Service
 public class PersonService {
 
-
     @Autowired
     private PersonRepository personRepository;
 
@@ -25,9 +24,7 @@ public class PersonService {
         return personRepository.findById(id);
     }
 
-    public PersonModel save(PersonModel person) {
-        return personRepository.save(person);
-    }
+    public PersonModel save(PersonModel person) {return personRepository.save(person);}
 
     public void deleteById(Long id) {
         personRepository.deleteById(id);
@@ -37,7 +34,9 @@ public class PersonService {
         return personRepository.findById(id).map(personModel -> {
             personModel.setDocument(dadosAtualizados.getDocument());
             personModel.setOcupation(dadosAtualizados.getOcupation());
+
             return personRepository.save(personModel);
         }).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
+
 }
