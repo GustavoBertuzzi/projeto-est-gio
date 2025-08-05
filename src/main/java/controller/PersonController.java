@@ -1,23 +1,45 @@
 package controller;
 
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import model.MaterialModel;
 import model.PersonModel;
 import model.dto.RegisterDTO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+import service.MaterialService;
 import service.PersonService;
 
 @RestController
 @RequestMapping("/person")
+@AllArgsConstructor
+@NoArgsConstructor
 public class PersonController {
+    @Autowired
+    PersonService personService;
+    @Autowired
+    MaterialService materialService;
+
     //Adicionar Pessoa(/person/insert)
+    @PostMapping("/insert")
+    public ResponseEntity<PersonModel> insert(@RequestBody @Valid PersonModel personModel) {
+        return ResponseEntity.ok(personService.save(personModel));
+    }
 
     // Pessoa(/person/update)
+    @PutMapping("/update/{id}")
+    public ResponseEntity<PersonModel> update(@PathVariable Long id, @RequestBody @Valid PersonModel personModel) {
+        return ResponseEntity.ok(personService.update(id, personModel));
+    }
 
     //Trazer Pessoa Cadastrada (/person/get)
+    //TESTAR ESTE GET
+    @GetMapping("/get/{id}")
+    public ResponseEntity<UserDetails> get(@PathVariable String document, @RequestBody @Valid PersonModel personModel) {
+        return ResponseEntity.ok(personService.get(document));
+    }
 
-    //Remover material de uma pessoa (/material/delete) --> Este EndPoint deve ser implementado no MaterialController!
 }

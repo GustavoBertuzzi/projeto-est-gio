@@ -1,12 +1,10 @@
 package controller;
 
+import jakarta.validation.Valid;
 import model.PersonModel;
 import model.Study_HoursModel;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import service.Study_HoursService;
 
 import java.util.List;
@@ -21,13 +19,29 @@ public class Study_HoursController {
         this.study_HoursService = study_HoursService;
     }
 
+    //Salvar Horas de Estudo  (/study/launch)
+    @PostMapping("/launch")
+    public ResponseEntity<Study_HoursModel> launch(@RequestBody @Valid Study_HoursModel studyHoursModel) {
+        return ResponseEntity.ok(study_HoursService.save(studyHoursModel));
+    }
+
+    //Apagar Horas de Estudo  (/study/delete)
+    /*Validar se o código do material e o documento da pessoa já existem na base e se já estão relacionados
+		- Se receber apenas o document, apagar todos as horas daquela pessoa*/
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Study_HoursModel> delete(@PathVariable Long id) {
+        study_HoursService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    //Trazer Material estudado (/study/get)
     @GetMapping("/get")
-    public ResponseEntity<List<Study_HoursModel>>listar(){
+    public ResponseEntity<List<Study_HoursModel>> get(){
         return ResponseEntity.ok(study_HoursService.findAll());
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<Study_HoursModel>listar(@PathVariable Long id){
+    public ResponseEntity<Study_HoursModel> getById(@PathVariable Long id){
         return study_HoursService.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

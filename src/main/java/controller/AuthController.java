@@ -18,7 +18,6 @@ import service.TokenService;
 
 @RestController
 @RequestMapping("/auth")
-
 public class AuthController {
 
     @Autowired
@@ -48,7 +47,7 @@ public class AuthController {
         }
 
         //String encryptedPassword = new BCryptPasswordEncoder().encode(data.password());
-        PersonModel newPersonModel = new PersonModel(null, data.name(), data.document(), data.age(), data.ocupation(), data.dt_last_update());
+        PersonModel newPersonModel = new PersonModel(null, data.name(), data.document(), data.age(), data.ocupation(), null);
 
         this.personRepository.save(newPersonModel);
         return ResponseEntity.ok().build();

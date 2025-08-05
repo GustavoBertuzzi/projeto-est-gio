@@ -1,6 +1,7 @@
 package service;
 
 import model.MaterialModel;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import repository.PersonRepository;
@@ -28,6 +29,10 @@ public class PersonService {
 
     public void deleteById(Long id) {
         personRepository.deleteById(id);
+    }
+
+    public UserDetails get(String document) {
+        return personRepository.findByDocument(document);
     }
 
     public PersonModel update(Long id, PersonModel dadosAtualizados){

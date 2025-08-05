@@ -1,8 +1,11 @@
 package repository;
 
 import model.MaterialModel;
+import model.PersonModel;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface MaterialRepository extends JpaRepository<MaterialModel, Long> {
+import java.util.List;
 
+public interface MaterialRepository extends JpaRepository<MaterialModel, Long> {
+    List<MaterialModel> findByPerson(String document);
 }
