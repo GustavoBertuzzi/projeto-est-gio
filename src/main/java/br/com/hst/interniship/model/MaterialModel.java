@@ -16,10 +16,24 @@ import java.time.LocalDate;
 public class MaterialModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_material;
-    private String material_code;
-    private String material_name;
+    @Column(name="id_material")
+    private Long idMaterial;
+    
+    @Column(name="id_person")
+    private Long idPerson;
+    
+    @Column(name="material_code")
+    private String materialCode;
+    
+    @Column(name="material_name")
+    private String materialName;
+    
+    @Column(name="source")
     private String source;
-    private LocalDate dt_start;
-    private LocalDate dt_end;
+    
+    @Column(name="dt_start")
+    private LocalDate dtStart;
+    
+    @Column(name="dt_end")
+    private LocalDate dtEnd;
 }
