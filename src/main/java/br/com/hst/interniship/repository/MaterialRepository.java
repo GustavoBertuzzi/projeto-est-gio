@@ -1,8 +1,9 @@
-package repository;
+package br.com.hst.interniship.repository;
 
-import model.MaterialModel;
-import model.PersonModel;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
 
 import java.util.List;
 

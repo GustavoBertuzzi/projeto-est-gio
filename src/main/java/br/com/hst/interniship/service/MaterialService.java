@@ -1,13 +1,16 @@
-package service;
+package br.com.hst.interniship.service;
 
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import model.PersonModel;
+
 import org.springframework.stereotype.Service;
-import repository.MaterialRepository;
+
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.repository.MaterialRepository;
+import br.com.hst.interniship.repository.PersonRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import model.MaterialModel;
-import repository.PersonRepository;
 
 import java.util.List;
 import java.util.Optional;

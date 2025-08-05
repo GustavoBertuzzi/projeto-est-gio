@@ -1,12 +1,13 @@
-package service;
+package br.com.hst.interniship.service;
 
-import model.MaterialModel;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import repository.PersonRepository;
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.repository.PersonRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import model.PersonModel;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package model;
+package br.com.hst.interniship.model;
 
 
 import jakarta.persistence.*;

@@ -1,11 +1,13 @@
-package controller;
+package br.com.hst.interniship.controller;
 
 import jakarta.validation.Valid;
-import model.MaterialModel;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import service.MaterialService;
+
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.service.MaterialService;
 
 import java.util.List;
 

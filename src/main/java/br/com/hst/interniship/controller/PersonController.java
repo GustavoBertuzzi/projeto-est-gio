@@ -1,17 +1,19 @@
-package controller;
+package br.com.hst.interniship.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import model.MaterialModel;
-import model.PersonModel;
-import model.dto.RegisterDTO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-import service.MaterialService;
-import service.PersonService;
+
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.dto.RegisterDTO;
+import br.com.hst.interniship.service.MaterialService;
+import br.com.hst.interniship.service.PersonService;
 
 @RestController
 @RequestMapping("/person")

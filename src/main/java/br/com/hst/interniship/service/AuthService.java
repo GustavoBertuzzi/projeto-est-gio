@@ -1,12 +1,13 @@
-package service;
+package br.com.hst.interniship.service;
 
-import model.PersonModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import repository.PersonRepository;
+
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.repository.PersonRepository;
 
 @Service
 public class AuthService implements UserDetailsService {

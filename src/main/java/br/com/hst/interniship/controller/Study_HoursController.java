@@ -1,11 +1,13 @@
-package controller;
+package br.com.hst.interniship.controller;
 
 import jakarta.validation.Valid;
-import model.PersonModel;
-import model.Study_HoursModel;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import service.Study_HoursService;
+
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.Study_HoursModel;
+import br.com.hst.interniship.service.Study_HoursService;
 
 import java.util.List;
 

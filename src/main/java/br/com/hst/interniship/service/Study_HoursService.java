@@ -1,9 +1,11 @@
-package service;
+package br.com.hst.interniship.service;
 
 import org.springframework.stereotype.Service;
-import repository.Study_HoursRepository;
+
+import br.com.hst.interniship.model.Study_HoursModel;
+import br.com.hst.interniship.repository.Study_HoursRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import model.Study_HoursModel;
 
 import java.util.List;
 import java.util.Optional;

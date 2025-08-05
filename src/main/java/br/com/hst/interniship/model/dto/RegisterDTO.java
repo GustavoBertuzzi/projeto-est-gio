@@ -1,4 +1,4 @@
-package model.dto;
+package br.com.hst.interniship.model.dto;
 
 import java.time.LocalDate;
 
