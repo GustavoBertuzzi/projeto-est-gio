@@ -1,9 +1,7 @@
 package br.com.hst.interniship.service;
 
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.repository.PersonRepository;
 
@@ -32,7 +30,7 @@ public class PersonService {
         personRepository.deleteById(id);
     }
 
-    public UserDetails get(String document) {
+    public Optional<PersonModel> get(String document) {
         return personRepository.findByDocument(document);
     }
 

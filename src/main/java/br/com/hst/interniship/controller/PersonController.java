@@ -15,6 +15,8 @@ import br.com.hst.interniship.model.dto.RegisterDTO;
 import br.com.hst.interniship.service.MaterialService;
 import br.com.hst.interniship.service.PersonService;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/person")
 @AllArgsConstructor
@@ -39,9 +41,15 @@ public class PersonController {
 
     //Trazer Pessoa Cadastrada (/person/get)
     //TESTAR ESTE GET
-    @GetMapping("/get/{id}")
-    public ResponseEntity<UserDetails> get(@PathVariable String document, @RequestBody @Valid PersonModel personModel) {
-        return ResponseEntity.ok(personService.get(document));
+    @GetMapping("/get/{document}")
+    public ResponseEntity<PersonModel> get(@PathVariable String document) {
+        Optional<PersonModel> optionalPerson = personService.get(document);
+
+        if (optionalPerson.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(optionalPerson.get());
     }
 
 }

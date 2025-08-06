@@ -5,6 +5,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import br.com.hst.interniship.model.PersonModel;
 
+import java.util.Optional;
+
 public interface PersonRepository extends JpaRepository<PersonModel, Long> {
-    UserDetails findByDocument(String document);
+    Optional<PersonModel> findByDocument(String document);
+    Optional<PersonModel> findByName(String name);
 }
+

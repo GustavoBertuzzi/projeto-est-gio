@@ -9,20 +9,24 @@ import org.springframework.stereotype.Service;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.repository.PersonRepository;
 
+import java.util.Optional;
+
 @Service
 public class AuthService implements UserDetailsService {
+
     @Autowired
-    PersonRepository personRepository;
+    private PersonRepository personRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String document) throws UsernameNotFoundException {
-        PersonModel personModel =
-        (PersonModel) personRepository.findByDocument(document);
-        if (personModel == null) {
-            throw new UsernameNotFoundException("Usuário não encontrado");
-        }
-
-        return personModel;
+    public UserDetails loadUserByUsername(String username) {
+        return loadUserByDocument(username);
+        //uso obrigatório por parte do UserDetails, por isso não **apagar**
     }
 
+    public UserDetails loadUserByDocument(String document) {
+        return personRepository.findByDocument(document)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com documento: " + document));
+    }
 }
+
+
