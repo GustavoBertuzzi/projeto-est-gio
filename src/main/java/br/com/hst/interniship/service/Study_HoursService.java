@@ -1,5 +1,9 @@
 package br.com.hst.interniship.service;
 
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.repository.MaterialRepository;
+import br.com.hst.interniship.repository.PersonRepository;
 import org.springframework.stereotype.Service;
 
 import br.com.hst.interniship.model.Study_HoursModel;
@@ -16,6 +20,12 @@ public class Study_HoursService {
     @Autowired
     private Study_HoursRepository study_hoursRepository;
 
+    @Autowired
+    private MaterialRepository materialRepository;
+
+    @Autowired
+    private PersonRepository personRepository;
+
     public List<Study_HoursModel> findAll() {
         return study_hoursRepository.findAll();
     }
@@ -24,12 +34,35 @@ public class Study_HoursService {
         return study_hoursRepository.findById(id);
     }
 
-    public Study_HoursModel save(Study_HoursModel study_hours) {
-        return study_hoursRepository.save(study_hours);
+    public Study_HoursModel addHours(String document, String materialCode, Double hours) {
+        PersonModel person = personRepository.findByDocument(document)
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada"));
+
+        MaterialModel material = materialRepository.findByMaterialCode(materialCode)
+                .orElseThrow(() -> new RuntimeException("Matéria não encontrada"));
+
+        Study_HoursModel studyhours = new Study_HoursModel();
+        studyhours.setPerson(person);
+        studyhours.setMaterial(material);
+        studyhours.setHours(hours);
+        return study_hoursRepository.save(studyhours);
     }
 
-    public void deleteById(Long id) {
-        study_hoursRepository.deleteById(id);
+    public void deleteByDocumentAndCode(String document, String materialCode) {
+        PersonModel person = personRepository.findByDocument(document)
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada"));
+
+        if(materialCode == null || materialCode.isBlank()){
+            List<Study_HoursModel> hours = study_hoursRepository.findByPerson(person);
+            study_hoursRepository.deleteAll(hours);
+        }
+        else{
+            MaterialModel material = materialRepository.findByMaterialCode(materialCode)
+                    .orElseThrow(() -> new RuntimeException("Material não encontrado"));
+
+            List<Study_HoursModel> hours = study_hoursRepository.findByPersonAndMaterial(person, material);
+            study_hoursRepository.deleteAll(hours);
+        }
     }
 
     public Study_HoursModel update(Long id, Study_HoursModel dadosAtualizados){

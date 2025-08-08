@@ -40,8 +40,8 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
         // autentica usando documento como username e senha (senha foi salva como hash do documento no registro)
-        var usernamePassword = new UsernamePasswordAuthenticationToken(data.document(), data.document());
-
+        String rawPassword = data.name() + data.document();
+        var usernamePassword = new UsernamePasswordAuthenticationToken(data.document(), rawPassword);
         var auth = this.authenticationManager.authenticate(usernamePassword);
         var token = tokenService.generateToken((PersonModel) auth.getPrincipal());
 
@@ -58,8 +58,8 @@ public class AuthController {
         if (personRepository.findByName(data.name()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Nome já cadastrado");
         }
-
-        String encryptedPassword = new BCryptPasswordEncoder().encode(data.document());
+        String rawPassword = new StringBuilder(data.name()).append(data.document()).toString();
+        String encryptedPassword = new BCryptPasswordEncoder().encode(rawPassword);
         PersonModel newPersonModel = PersonModel.builder()
                 .name(data.name())
                 .document(data.document())

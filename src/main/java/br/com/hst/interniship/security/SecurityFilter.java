@@ -30,7 +30,6 @@ public class SecurityFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = request.getRequestURI();
 
-        System.out.println("--------------------------------- AQ FOI");
         if (path.equals("/auth/login") || path.equals("/auth/register")) {
             System.out.println("Pulando filtro para " + path);
             filterChain.doFilter(request, response);
