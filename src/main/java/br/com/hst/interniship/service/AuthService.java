@@ -1,6 +1,7 @@
 package br.com.hst.interniship.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -12,6 +13,7 @@ import br.com.hst.interniship.repository.PersonRepository;
 import java.util.Optional;
 
 @Service
+@Primary
 public class AuthService implements UserDetailsService {
 
     @Autowired
@@ -27,6 +29,8 @@ public class AuthService implements UserDetailsService {
         return personRepository.findByDocument(document)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com documento: " + document));
     }
+
+
 }
 
 

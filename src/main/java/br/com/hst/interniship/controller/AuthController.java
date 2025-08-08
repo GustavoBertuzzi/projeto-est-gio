@@ -18,6 +18,8 @@ import br.com.hst.interniship.model.dto.RegisterDTO;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.service.TokenService;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.time.LocalDateTime;
 
@@ -37,7 +39,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
-        var usernamePassword = new UsernamePasswordAuthenticationToken(data.name(), data.document());
+        // autentica usando documento como username e senha (senha foi salva como hash do documento no registro)
+        var usernamePassword = new UsernamePasswordAuthenticationToken(data.document(), data.document());
+
         var auth = this.authenticationManager.authenticate(usernamePassword);
         var token = tokenService.generateToken((PersonModel) auth.getPrincipal());
 
@@ -67,6 +71,13 @@ public class AuthController {
 
         personRepository.save(newPersonModel);
         return ResponseEntity.ok(newPersonModel);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> handleJsonParseError(HttpMessageNotReadableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body("Erro no formato JSON. Verifique se todos os campos obrigatórios estão presentes: name, document, ocupation, age. " +
+                      "Exemplo: {\"name\":\"João\",\"document\":\"12345678900\",\"ocupation\":\"Desenvolvedor\",\"age\":25}");
     }
 
 }
