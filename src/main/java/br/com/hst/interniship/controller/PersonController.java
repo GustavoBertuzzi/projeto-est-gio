@@ -1,14 +1,13 @@
 package br.com.hst.interniship.controller;
 
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.service.PersonService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,21 +15,17 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/person")
 public class PersonController {
 
     private final PersonService personService;
 
     private static final Logger log = LoggerFactory.getLogger(PersonController.class);
 
-    // Injeção de dependência via construtor
-    @Autowired
     public PersonController(PersonService personService) {
         this.personService = personService;
     }
 
-    // Realizar o cadastro de uma pessoa
-    @PostMapping
+    @PostMapping("/person/insert")
     public ResponseEntity<Map<String, Object>> insert(@RequestBody @Valid PersonModel personModel) {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para cadastrar nova pessoa: {}", requestID, personModel.getName());
@@ -46,8 +41,7 @@ public class PersonController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Realizar o update de uma pessoa
-    @PutMapping("/{id}")
+    @PutMapping("/person/update/{id}")
     public ResponseEntity<Map<String, Object>> update(@PathVariable Long id, @RequestBody @Valid PersonModel personModel) {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para atualizar pessoa com ID: {}", requestID, id);
@@ -63,8 +57,7 @@ public class PersonController {
         return ResponseEntity.ok(response);
     }
 
-    // Realizar o get de uma pessoa pelo DOCUMENTO
-    @GetMapping("/document/{document}")
+    @GetMapping("/person/get/document/{document}")
     public ResponseEntity<PersonModel> getByDocument(@PathVariable String document) {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para buscar pessoa pelo documento: {}", requestID, document);
@@ -75,8 +68,7 @@ public class PersonController {
         return ResponseEntity.ok(person);
     }
 
-    // Realizar o get de uma pessoa pelo ID
-    @GetMapping("/{id}")
+    @GetMapping("/person/get/{id}")
     public ResponseEntity<PersonModel> getById(@PathVariable Long id) {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para buscar pessoa pelo ID: {}", requestID, id);
@@ -85,8 +77,7 @@ public class PersonController {
         return ResponseEntity.ok(person);
     }
 
-    // buscar todas as pessoas
-    @GetMapping
+    @GetMapping("/person/get/all")
     public ResponseEntity<List<PersonModel>> getAll() {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para buscar todas as pessoas.", requestID);
@@ -95,8 +86,7 @@ public class PersonController {
         return ResponseEntity.ok(people);
     }
 
-    // Realizar o delete de uma pessoa
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/person/delete/{id}")
     public ResponseEntity<Map<String, Object>> delete(@PathVariable Long id) {
         String requestID = UUID.randomUUID().toString();
         log.info("[RequestID: {}] Recebida requisição para deletar pessoa com ID: {}", requestID, id);
