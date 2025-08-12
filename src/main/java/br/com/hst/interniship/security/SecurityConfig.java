@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/person/insert").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/person/update").permitAll()
                         .requestMatchers(HttpMethod.GET, "/person/get").permitAll()
+                        .requestMatchers("/material/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/material/insert").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/material/update").permitAll()
                         .requestMatchers(HttpMethod.GET, "/material/get").permitAll()
