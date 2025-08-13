@@ -28,10 +28,8 @@ public class SecurityFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        System.out.println("SecurityFilter executando para: " + request.getRequestURI());
         String path = request.getRequestURI();
 
-        System.out.println("--------------------------------- AQ FOI");
         if (path.equals("/auth/login") || path.equals("/auth/register")) {
             System.out.println("Pulando filtro para " + path);
             filterChain.doFilter(request, response);

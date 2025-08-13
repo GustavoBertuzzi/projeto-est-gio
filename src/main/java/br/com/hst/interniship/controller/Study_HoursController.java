@@ -71,6 +71,7 @@ public class Study_HoursController {
             List<Study_HoursModel> horas = study_HoursService.findAll();
             logger.debug("Horas de estudo mostradas com sucesso. Quantidade: {}", horas.size());
             return ResponseEntity.ok(horas);
+
         } catch (Exception e) {
             logger.error("Erro ao trazer horas de estudo", e);
             return ResponseEntity.status(500).body("Erro interno no get de horas");

@@ -22,7 +22,7 @@ import br.com.hst.interniship.service.AuthService;
 public class SecurityConfig {
 
     @Autowired
-    SecurityFilter securityFilter;
+    private SecurityFilter securityFilter;
 
     @Autowired
     private AuthService authService;
@@ -42,15 +42,17 @@ public class SecurityConfig {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(authService);
         authProvider.setPasswordEncoder(passwordEncoder());
+
         return authProvider;
     }
-    
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        // Rotas públicas
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/person/insert").permitAll()
@@ -60,9 +62,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/material/update").permitAll()
                         .requestMatchers(HttpMethod.GET, "/material/get").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/material/delete").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/study/launch").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/study/delete").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/study/get").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/study/launch").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/study/delete").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/study/get").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api").permitAll() // do outro código
+                        // Qualquer outra rota precisa estar autenticada
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
