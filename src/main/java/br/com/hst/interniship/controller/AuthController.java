@@ -39,6 +39,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
+        System.out.println("--------------------------- nome: " + data.name() + " --------------------------");
         // autentica usando documento como username e senha (senha foi salva como hash do documento no registro)
         String rawPassword = data.name() + data.document();
         var usernamePassword = new UsernamePasswordAuthenticationToken(data.document(), rawPassword);
