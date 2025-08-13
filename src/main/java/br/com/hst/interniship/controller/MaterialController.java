@@ -94,13 +94,11 @@ public class MaterialController {
     }
 
     @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteMaterial(
-            @RequestParam(required = false) String document,
-            @RequestParam(required = false) String materialCode) {
-        log.info("Requisição DELETE de Material: document={}, materialCode={}", document, materialCode);
+    public ResponseEntity<?> deleteMaterial(@RequestBody @Valid MaterialDeleteDTO materialDeleteDTO) {
+        log.info("Requisição DELETE de Material: document={}, materialCode={}", materialDeleteDTO.document(), materialDeleteDTO.materialCode());
 
         try {
-            materialService.deleteMaterial(document, materialCode);
+            materialService.deleteMaterial(materialDeleteDTO.document(), materialDeleteDTO.materialCode());
             return ResponseEntity.ok(Map.of("Mensagem", "Material removido com sucesso"));
         } catch (ResponseStatusException responseStatusException) {
             return ResponseEntity.status(responseStatusException.getStatusCode())
