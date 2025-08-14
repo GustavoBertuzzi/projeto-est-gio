@@ -44,10 +44,12 @@ public class AccessAuthController {
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
         System.out.println("--------------------------- nome: " + data.login() + " --------------------------");
         try {
-            var usernamePassword = new UsernamePasswordAuthenticationToken(data.login(), data.password());
+            String rawPassword = data.login() + data.password();
+            var usernamePassword = new UsernamePasswordAuthenticationToken(data.login(), rawPassword);
             var auth = this.authenticationManager.authenticate(usernamePassword);
             var token = accessTokenService.generateToken((AccessModel) auth.getPrincipal());
 
+            System.out.println("-------------------ACCESSMODELLOGIN:" + usernamePassword );
             return ResponseEntity.ok(new LoginResponseDTO(token));
         } catch (Exception exception) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -62,13 +64,15 @@ public class AccessAuthController {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Login já cadastrado");
         }
 
-        String encryptedPassword = new BCryptPasswordEncoder().encode(data.password());
+        String rawPassword = new StringBuilder(data.login()).append(data.password()).toString();
+        String encryptedPassword = new BCryptPasswordEncoder().encode(rawPassword);
         AccessModel newAccessModel = AccessModel.builder()
                 .login(data.login())
                 .password(encryptedPassword)
                 .build();
 
         accessRepository.save(newAccessModel);
+        System.out.println("-------------------ACCESSMODEL:" + newAccessModel.toString());
         return ResponseEntity.ok(newAccessModel);
     }
 

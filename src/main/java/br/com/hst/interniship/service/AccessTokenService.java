@@ -26,7 +26,7 @@ public class AccessTokenService {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             String token = JWT.create()
                     .withIssuer("auth-api")
-                    .withSubject(accessModel.getPassword())
+                    .withSubject(accessModel.getLogin())
                     .withExpiresAt(genExpirationDate())
                     .sign(algorithm);
             return token;
