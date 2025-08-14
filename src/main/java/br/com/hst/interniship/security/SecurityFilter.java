@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import br.com.hst.interniship.service.TokenService;
 import br.com.hst.interniship.service.AuthService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

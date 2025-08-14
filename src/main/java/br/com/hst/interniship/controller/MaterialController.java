@@ -5,6 +5,7 @@ import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialGetResponse;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
+import br.com.hst.interniship.service.BaseResponse;
 import jakarta.validation.Valid;
 
 import org.slf4j.Logger;
@@ -34,7 +35,7 @@ public class MaterialController {
     public ResponseEntity<?> insert(@RequestBody @Valid MaterialDTO materialDTO) {
         log.info("Requisição de Inserção de Material");
         try {
-            MaterialDTO savedMaterialDTO = materialService.save(materialDTO);
+            BaseResponse savedMaterialDTO = materialService.save(materialDTO);
             return ResponseEntity.status(HttpStatus.CREATED).body(savedMaterialDTO);
         } catch (Exception exception) {
             log.warn("Falha ao inserir material", exception);

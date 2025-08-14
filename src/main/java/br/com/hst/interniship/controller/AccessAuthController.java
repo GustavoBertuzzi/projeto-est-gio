@@ -15,16 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.AuthDTO;
 import br.com.hst.interniship.model.dto.RegisterDTO;
-import br.com.hst.interniship.repository.PersonRepository;
-import br.com.hst.interniship.service.TokenService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
-import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
