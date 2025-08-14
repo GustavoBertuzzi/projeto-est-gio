@@ -40,8 +40,8 @@ public class SecurityFilter extends OncePerRequestFilter {
         var token = this.recoverToken(request);
 
         if (token != null) {
-            var document = accessTokenService.validateToken(token);
-            UserDetails access = authService.loadUserByLogin(document);
+            var login = accessTokenService.validateToken(token);
+            UserDetails access = authService.loadUserByLogin(login);
 
             var authentication = new UsernamePasswordAuthenticationToken(access, null, access.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);

@@ -40,7 +40,6 @@ public class AccessAuthController {
     @Autowired
     private AccessTokenService accessTokenService;
 
-
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
         System.out.println("--------------------------- nome: " + data.login() + " --------------------------");

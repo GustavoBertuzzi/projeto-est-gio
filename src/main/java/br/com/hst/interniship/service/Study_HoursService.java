@@ -4,6 +4,7 @@ import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
 import br.com.hst.interniship.model.Study_HoursModel;
@@ -74,4 +75,7 @@ public class Study_HoursService {
         }).orElseThrow(() -> new RuntimeException("Registro de estudo não encontrado"));
     }
 
+    public Study_HoursModel save(@Valid Study_HoursModel studyHoursModel) {
+        return null;
+    }
 }
