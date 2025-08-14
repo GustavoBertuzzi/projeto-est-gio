@@ -1,6 +1,7 @@
 package br.com.hst.interniship.model;
 
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity(name = "material")
 @Table(name = "material")
@@ -44,6 +46,22 @@ public class MaterialModel {
 
     @Column(name = "dt_end")
     private LocalDate dtEnd;
+
+    @OneToMany(mappedBy = "material", cascade = CascadeType.ALL)
+    @JsonManagedReference
+    private List<Study_HoursModel> studyHoursModelList;
+
+    public MaterialModel(Long idMaterial, Long idPerson, String materialCode,
+                         String materialName, String source, LocalDate dtStart,
+                         LocalDate dtEnd) {
+        this.idMaterial = idMaterial;
+        this.idPerson = idPerson;
+        this.materialCode = materialCode;
+        this.materialName = materialName;
+        this.source = source;
+        this.dtStart = dtStart;
+        this.dtEnd = dtEnd;
+    }
 
     @PrePersist
     public void prePersist() {

@@ -1,6 +1,7 @@
 package br.com.hst.interniship.model;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -60,36 +61,43 @@ public class PersonModel implements UserDetails {
         this.dt_last_update = LocalDateTime.now();
     }
 
+    @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();
     }
 
+    @JsonIgnore
     @Override
     public String getUsername() {
         return document;  // o "username" aqui é o documento, pois é o que você usa para login
     }
 
+    @JsonIgnore
     @Override
     public String getPassword() {
         return password;  // retorna a senha criptografada (não o documento!)
     }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonExpired() {
         return true;
     }
 
+    @JsonIgnore
     @Override
     public boolean isAccountNonLocked() {
         return true;
     }
 
+    @JsonIgnore
     @Override
     public boolean isCredentialsNonExpired() {
         return true;
     }
 
+    @JsonIgnore
     @Override
     public boolean isEnabled() {
         return true;

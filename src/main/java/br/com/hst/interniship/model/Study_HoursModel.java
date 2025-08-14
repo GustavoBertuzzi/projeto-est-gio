@@ -1,6 +1,7 @@
 package br.com.hst.interniship.model;
 
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -35,6 +36,7 @@ public class Study_HoursModel {
 
     @ManyToOne
     @JoinColumn(name = "id_material", nullable = false)
+    @JsonBackReference
     private MaterialModel material;
 
     @PrePersist

@@ -42,8 +42,8 @@ public class Study_HoursController {
             logger.debug("Horas de estudo lançadas com sucesso");
             return ResponseEntity.ok(created);
         } catch (Exception e) {
-            logger.error("Erro ao lançar horas de estudo", e);
-            return ResponseEntity.status(500).body("Erro interno no lançamento de horas");
+            logger.error("Erro ao lançar horas de estudo. MaterialCode ou Document estão errados.", e);
+            return ResponseEntity.status(500).body("Erro interno no lançamento de horas. MaterialCode ou Document estão errados.");
         }
     }
 
