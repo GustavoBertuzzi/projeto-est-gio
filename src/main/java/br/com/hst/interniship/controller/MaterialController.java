@@ -1,10 +1,12 @@
 package br.com.hst.interniship.controller;
 
+import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialGetResponse;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
+import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.service.BaseResponse;
 import jakarta.validation.Valid;
 
@@ -18,8 +20,10 @@ import org.springframework.web.bind.annotation.*;
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/material")
@@ -28,86 +32,158 @@ public class MaterialController {
     private static final Logger log = LoggerFactory.getLogger(MaterialController.class);
 
     @Autowired
+    PersonRepository personRepository;
+    @Autowired
     MaterialService materialService;
 
     //Salvar Material estudado (/material/insert)
     @PostMapping("/insert")
-    public ResponseEntity<?> insert(@RequestBody @Valid MaterialDTO materialDTO) {
+    public ResponseEntity<?> insert(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
         log.info("Requisição de Inserção de Material");
+
         try {
+            Long idPerson = personRepository.findByDocument(materialRequestDTO.person().document())
+                    .orElseThrow(null).getIdPerson();
+
+            MaterialDTO materialDTO = new MaterialDTO(
+                    null,
+                    idPerson,
+                    materialRequestDTO.material().materialCode(),
+                    materialRequestDTO.material().materialName(),
+                    materialRequestDTO.material().source(),
+                    LocalDate.now(),
+                    null
+            );
+
             BaseResponse savedMaterialDTO = materialService.save(materialDTO);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedMaterialDTO);
+            savedMaterialDTO.setRequestId((materialRequestDTO.requestId()));
+            return ResponseEntity
+                    .status(Optional.ofNullable(savedMaterialDTO.getHttpStatus()).orElse(HttpStatus.OK))
+                    .body(savedMaterialDTO);
+
+        } catch (ResponseStatusException responseStatusException) {
+            BaseResponse erro = new BaseResponse(
+                    materialRequestDTO.requestId(),
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    responseStatusException.getReason(),
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+            );
+            return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
+
         } catch (Exception exception) {
-            log.warn("Falha ao inserir material", exception);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("Erro", "INSERT MATERIAL - Material já cadastrado ou inserção inválida"));
+            log.error("Erro inesperado ao inserir material", exception);
+            BaseResponse error = new BaseResponse(
+                    materialRequestDTO.requestId(),
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
 
     //Trazer Material estudado (/material/get)
     @GetMapping("/get")
-    public ResponseEntity<?> get(@RequestParam(required = false) String document) {
+    public ResponseEntity<BaseResponse> get(@RequestBody @Valid MaterialRequestDTO getDTO) {
         log.info("Requisição GET de Materiais");
 
         try {
             List<MaterialModel> materials;
-
-            //GET de Materiais individuais pelo DOCUMENT
-            //ELSE GET de todos os materiais
-            if (document != null && !document.isBlank()) {
-                materials = materialService.findByDocument(document);
+            //Se documento está vazio, retorna todos. Se documento é inserido, traz materiais do documento inserido
+            if (getDTO.person() != null && getDTO.person().document() != null && !getDTO.person().document().isBlank()) {
+                materials = materialService.findByDocument(getDTO.person().document());
             } else {
                 materials = materialService.findAll();
             }
 
-            return ResponseEntity.ok(materials);
+            //Retorna caso não haja nenhum material inserido
+            if(materials.isEmpty()) {return ResponseEntity.ok(new BaseResponse(
+                    getDTO.requestId(), OperationCode.MATERIAL_NotFound.getCode(), "Nenhum material encontrado",
+                    null, OperationCode.MATERIAL_NotFound.getHttpStatus()
+            ));}
+
+
+            return ResponseEntity.ok(new BaseResponse(
+                    getDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(), OperationCode.SUCCESSFUL_Operation.getDescription(),
+                    materials, OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+            ));
+
+
         } catch (ResponseStatusException responseStatusException) {
             return ResponseEntity.status(responseStatusException.getStatusCode())
-                    .body(Map.of("Erro - 'ResponseStatusException'", responseStatusException.getReason()));
+                    .body(new BaseResponse(getDTO.requestId(), OperationCode.INTERNAL_ServerError.getCode(),
+                            responseStatusException.getReason(), null, OperationCode.INTERNAL_ServerError.getHttpStatus()));
 
         } catch (Exception exception) {
             log.error("Erro no GET de Material");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("Erro", "Falha na requisição GET MATERIAL"));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
+                    getDTO.requestId(),
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+            ));
         }
     }
 
 
 
     //Atualizar Material estudado (/material/update)
-    @PutMapping("/update/{idMaterial}")
-    public ResponseEntity<?> update(@PathVariable Long idMaterial, @RequestBody @Valid MaterialDTO materialDTO) {
-        log.info("Requisição de Atualização de Material");
-
+    @PutMapping("/update")
+    public ResponseEntity<BaseResponse> update(@RequestBody @Valid MaterialRequestDTO materialDTO) {
+        log.info("Requisição UPDATE de Material para documento {}", materialDTO.person().document());
         try {
-            MaterialDTO updatedMaterialDTO = materialService.update(idMaterial, materialDTO);
-            return ResponseEntity.ok(updatedMaterialDTO);
+            BaseResponse response = materialService.update(materialDTO.person().document(), materialDTO);
+            return ResponseEntity.status(response.getHttpStatus()).body(response);
         } catch (ResponseStatusException responseStatusException) {
-            log.warn("Material com id {} não encontrado", idMaterial);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("Erro", responseStatusException.getMessage()));
+            return ResponseEntity.status(responseStatusException.getStatusCode()).body(new BaseResponse(
+                    null,
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    responseStatusException.getReason(),
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+            ));
         } catch (Exception exception) {
-            log.warn("Erro ao atualizar material de id {}", idMaterial);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-                    "Erro", "Erro em processamento de UPDATE MATERIAL"
+            log.error("Erro ao atualizar material para documento {}", materialDTO.person().document(), exception);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
+                    null,
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    null,
+                    HttpStatus.INTERNAL_SERVER_ERROR
             ));
         }
     }
 
+
     @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteMaterial(@RequestBody @Valid MaterialDeleteDTO materialDeleteDTO) {
-        log.info("Requisição DELETE de Material: document={}, materialCode={}", materialDeleteDTO.login(), materialDeleteDTO.materialCode());
+    public ResponseEntity<BaseResponse> delete(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
+        log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 
         try {
-            materialService.deleteMaterial(materialDeleteDTO.login(), materialDeleteDTO.materialCode());
-            return ResponseEntity.ok(Map.of("Mensagem", "Material removido com sucesso"));
+            String materialCode = deleteDTO.material().materialCode();
+            BaseResponse response = materialService.deleteMaterial(deleteDTO.person().document(), deleteDTO.material().materialCode(), deleteDTO.requestId());
+            return ResponseEntity.status(response.getHttpStatus()).body(response);
+
         } catch (ResponseStatusException responseStatusException) {
-            return ResponseEntity.status(responseStatusException.getStatusCode())
-                    .body(Map.of("Erro", responseStatusException.getReason()));
+            BaseResponse erro = new BaseResponse(
+                    deleteDTO.requestId(), OperationCode.INTERNAL_ServerError.getCode(),
+                    responseStatusException.getReason(), null, OperationCode.INTERNAL_ServerError.getHttpStatus()
+            );
+
+            return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
+
         } catch (Exception exception) {
-            log.error("Erro no DELETE de Material", exception);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("Erro", "Falha ao excluir material(is)"));
+            log.error("Erro ao deletar material para documento {}", deleteDTO.person().document(), exception);
+            BaseResponse erro = new BaseResponse(
+                    deleteDTO.requestId(),
+                    OperationCode.INTERNAL_ServerError.getCode(), OperationCode.INTERNAL_ServerError.getDescription(),
+                    null, OperationCode.INTERNAL_ServerError.getHttpStatus()
+            );
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(erro);
         }
     }
 

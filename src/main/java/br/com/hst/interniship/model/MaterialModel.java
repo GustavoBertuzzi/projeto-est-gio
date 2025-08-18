@@ -68,5 +68,8 @@ public class MaterialModel {
         if (dtStart == null) {
             dtStart = LocalDate.now();
         }
+        if (dtEnd == null) {
+            dtEnd = LocalDate.now();
+        }
     }
 }

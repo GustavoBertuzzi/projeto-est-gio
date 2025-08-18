@@ -6,9 +6,9 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record PersonDTO(
-        @NotBlank(message = "O nome é obrigatório")
-        @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
-        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
-        @Column(name="login", unique = true)
-        String login
+        @NotBlank(message = "Documento é obrigatório")
+        @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
+        @Column(name="document_person", unique = true)
+        String document
+
 ) {}

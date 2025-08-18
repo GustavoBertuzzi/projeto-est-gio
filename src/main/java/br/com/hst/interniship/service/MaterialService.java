@@ -1,5 +1,6 @@
 package br.com.hst.interniship.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,6 +8,7 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
+import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,45 +33,74 @@ public class MaterialService {
 
 
     //Enxutar DeleteMaterial
-    public void deleteMaterial(String document, String materialCode) {
+    public BaseResponse deleteMaterial(String document, String materialCode, String requestId) {
 
-        // EXCLUSÃO VIA DOCUMENT
-        if (document != null && !document.isBlank() &&
-                (materialCode == null || materialCode.isBlank())) {
+        //Verifica a validade do docmunto
+        if ((document == null || document.isBlank())) {
+            return new BaseResponse(
+                    requestId,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    OperationCode.INVALID_RequestValue.getDescription(),
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
 
-            PersonModel personModel = personRepository.findByDocument(document)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada"));
+        PersonModel personModel = personRepository.findByDocument(document).orElse(null);
+        if (personModel == null) {
+            return new BaseResponse(
+                    requestId,
+                    OperationCode.PERSON_NotFound.getCode(),
+                    OperationCode.PERSON_NotFound.getDescription(),
+                    null,
+                    OperationCode.PERSON_NotFound.getHttpStatus()
+            );
+        }
+
+        // Exclusão via DOCUMENT
+        if (materialCode == null || materialCode.isBlank()) {
 
             List<MaterialModel> materiais = materialRepository.findByIdPerson(personModel.getIdPerson());
 
-            for (MaterialModel material : materiais) {
-                if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                            "Existem horas lançadas para o material " + material.getMaterialCode());
-                }
-            }
+            // Verifica se existe alguma hora lançada para qualquer material dessa pessoa
+            BaseResponse hoursStillList = validateStudyHoursList(requestId, materiais);
+            if (hoursStillList != null) {return hoursStillList;}
+
             materialRepository.deleteAll(materiais);
-            return;
-        }
-
-        // EXCLUSÃO VIA MATERIALCODE
-        if ((document == null || document.isBlank()) &&
-                (materialCode != null && !materialCode.isBlank())) {
-
-            MaterialModel material = materialRepository.findByMaterialCode(materialCode)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado"));
-
-            if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Não é possível excluir um material com horas lançadas");
+            return new BaseResponse(
+                    requestId,
+                    OperationCode.SUCCESSFUL_Operation.getCode(),
+                    "Todos os materiais do documento informado foram removidos com sucesso",
+                    null,
+                    OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+            );
+        } else {
+            //EXCLUSÃO VIA DOCUMENT & MATERIALCODE
+            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), materialCode).orElse(null);
+            if (material == null) {
+                return new BaseResponse(
+                        requestId,
+                        OperationCode.MATERIAL_NotFound.getCode(),
+                        OperationCode.MATERIAL_NotFound.getDescription(),
+                        null,
+                        OperationCode.MATERIAL_NotFound.getHttpStatus()
+                );
             }
+
+            BaseResponse hoursStill = validateStudyHours(requestId, material);
+            if (hoursStill != null) {return hoursStill;}
+
             materialRepository.delete(material);
-            return;
+            return new BaseResponse(
+                    requestId,
+                    OperationCode.SUCCESSFUL_Operation.getCode(),
+                    "Material removido com sucesso",
+                    null,
+                    OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+            );
         }
-        // REQUISIÇÃO INVÁLIDA
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "É necessário informar pelo menos 'document' ou 'materialCode'");
     }
+
 
 
 
@@ -106,31 +137,84 @@ public class MaterialService {
 
 
 
-    public MaterialDTO update(Long idMaterial, MaterialDTO materialDTOUpdated) {
-        MaterialModel materialModel = materialRepository.findById(idMaterial).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Material com id " + idMaterial + " não encontrado."
-        ));
+    public BaseResponse update(String document, MaterialRequestDTO materialDTOUpdated) {
+        BaseResponse baseResponse = new BaseResponse(
+                null,
+                OperationCode.MATERIAL_NotFound.getCode(),
+                OperationCode.MATERIAL_NotFound.getDescription(),
+                null,
+                OperationCode.MATERIAL_NotFound.getHttpStatus()
+        );
+        Long idPerson = personRepository.findByDocument(document)
+                .orElseThrow(() -> new ResponseStatusException(
+                        OperationCode.PERSON_NotFound.getHttpStatus(),
+                        OperationCode.PERSON_NotFound.getDescription()
+                )).getIdPerson();
 
-        if (materialRepository.existsByMaterialCodeAndIdPerson(materialDTOUpdated.materialCode(), materialDTOUpdated.idPerson())
-                && !materialModel.getIdMaterial().equals(idMaterial)) {
-            throw new IllegalStateException("Já existe um material com esse código para essa pessoa");
-        }
+
+        MaterialModel materialModel = materialRepository.findByIdPersonAndMaterialCode(
+                idPerson, materialDTOUpdated.material().materialCode())
+                .orElse(null);
+
+
+        if (materialModel == null) {return baseResponse;}
 
         if (materialRepository.existsByMaterialCodeAndIdPersonAndIdMaterialNot(
-                materialDTOUpdated.materialCode(),
-                materialDTOUpdated.idPerson(),
-                idMaterial
-        )) {
-            throw new IllegalStateException("Já existe um material com esse código para essa pessoa");
+                materialDTOUpdated.material().materialCode(), idPerson,
+                materialModel.getIdMaterial())) {
+            return new BaseResponse(
+                    null,
+                    OperationCode.MATERIAL_AlreadyExists.getCode(),
+                    OperationCode.MATERIAL_AlreadyExists.getDescription(),
+                    null,
+                    OperationCode.MATERIAL_AlreadyExists.getHttpStatus()
+            );
         }
-
-        materialModel.setMaterialName(materialDTOUpdated.materialName());
-        materialModel.setMaterialCode(materialDTOUpdated.materialCode());
-        materialModel.setSource(materialDTOUpdated.source());
-
+        materialModel.setMaterialName(materialDTOUpdated.material().materialName());
+        materialModel.setMaterialCode(materialDTOUpdated.material().materialCode());
+        materialModel.setSource(materialDTOUpdated.material().source());
+        materialModel.setDtEnd(LocalDate.now());
         MaterialModel updatedMaterialModel = materialRepository.save(materialModel);
-        return convertToDTO(updatedMaterialModel);
+
+        return new BaseResponse(
+                null,
+                OperationCode.SUCCESSFUL_Operation.getCode(),
+                OperationCode.SUCCESSFUL_Operation.getDescription(),
+                updatedMaterialModel,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+        );
     }
+
+
+    private BaseResponse validateStudyHoursList(String requestId, List<MaterialModel> materiais) {
+        for (MaterialModel material : materiais) {
+            if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
+                return new BaseResponse(
+                        requestId,
+                        OperationCode.HOURS_StillRelated.getCode(),
+                        OperationCode.HOURS_StillRelated.getDescription(),
+                        null,
+                        OperationCode.HOURS_StillRelated.getHttpStatus()
+                );
+            }
+        }
+        return null;
+    }
+
+    private BaseResponse validateStudyHours(String requestId, MaterialModel material) {
+        if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
+            return new BaseResponse(
+                    requestId,
+                    OperationCode.HOURS_StillRelated.getCode(),
+                    OperationCode.HOURS_StillRelated.getDescription(),
+                    null,
+                    OperationCode.HOURS_StillRelated.getHttpStatus()
+            );
+        }
+        return null;
+    }
+
+
 
 
 
