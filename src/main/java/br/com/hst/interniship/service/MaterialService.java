@@ -3,6 +3,7 @@ package br.com.hst.interniship.service;
 import java.util.List;
 import java.util.Optional;
 
+import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
@@ -28,11 +29,8 @@ public class MaterialService {
     @Autowired
     PersonRepository personRepository;
 
-    public List<MaterialModel> findAll() {
-        return materialRepository.findAll();
-    }
 
-
+    //Enxutar DeleteMaterial
     public void deleteMaterial(String document, String materialCode) {
 
         // EXCLUSÃO VIA DOCUMENT
@@ -68,25 +66,6 @@ public class MaterialService {
             materialRepository.delete(material);
             return;
         }
-
-        // EXCLUSÃO VIA DOCUMENT & MATERIALCODE
-        if (document != null && !document.isBlank() &&
-                materialCode != null && !materialCode.isBlank()) {
-
-            PersonModel personModel = personRepository.findByDocument(document)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada"));
-
-            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), materialCode)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado"));
-
-            if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Não é possível excluir material com horas lançadas");
-            }
-            materialRepository.delete(material);
-            return;
-        }
-
         // REQUISIÇÃO INVÁLIDA
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                 "É necessário informar pelo menos 'document' ou 'materialCode'");
@@ -94,18 +73,29 @@ public class MaterialService {
 
 
 
-    public MaterialDTO save(MaterialDTO materialDTO) {
+
+    public BaseResponse save(MaterialDTO materialDTO) {
+        BaseResponse baseResponse = new BaseResponse(null, OperationCode.MATERIAL_AlreadyExists.getCode(),
+                OperationCode.MATERIAL_AlreadyExists.getDescription(), null, null);
+
         if (materialRepository.existsByMaterialCodeAndIdPerson(materialDTO.materialCode(), materialDTO.idPerson())) {
-            throw new IllegalStateException("Material já existente");
+            return baseResponse;
         }
         MaterialModel entity = convertToEntity(materialDTO);
         MaterialModel saved = materialRepository.save(entity);
-        return convertToDTO(saved);
+        baseResponse = new BaseResponse(null, OperationCode.SUCCESSFUL_Operation.getCode(),
+                OperationCode.SUCCESSFUL_Operation.getDescription(), saved, null);
+        return baseResponse;
     }
+
 
 
     public List<MaterialModel> findByDocument(String document) {
         return materialRepository.findByPersonDocument(document);
+    }
+
+    public List<MaterialModel> findAll() {
+        return materialRepository.findAll();
     }
 
 
@@ -113,6 +103,7 @@ public class MaterialService {
         return materialRepository.findByDocumentAndMaterialCode(document, materialCode).stream()
                 .map(this::convertToDTO).toList();
     }
+
 
 
     public MaterialDTO update(Long idMaterial, MaterialDTO materialDTOUpdated) {
@@ -142,6 +133,8 @@ public class MaterialService {
     }
 
 
+
+    //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE DTO PARA ENTIDADE
     private MaterialModel convertToEntity(MaterialDTO materialDTO) {
         return new MaterialModel(
                 materialDTO.idMaterial(),
@@ -154,6 +147,7 @@ public class MaterialService {
         );
     }
 
+    //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE ENTIDADE PARA DTO
     private MaterialDTO convertToDTO(MaterialModel materialModel) {
         return new MaterialDTO(
                 materialModel.getIdMaterial(),

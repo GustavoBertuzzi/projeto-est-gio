@@ -1,9 +1,14 @@
 package br.com.hst.interniship.controller;
 
+import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.StudyHoursDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
+import br.com.hst.interniship.repository.MaterialRepository;
+import br.com.hst.interniship.repository.PersonRepository;
 import jakarta.validation.Valid;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +17,7 @@ import br.com.hst.interniship.model.Study_HoursModel;
 import br.com.hst.interniship.service.Study_HoursService;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +30,12 @@ public class Study_HoursController {
     private static final Logger logger = LoggerFactory.getLogger(Study_HoursController.class);
 
     private Study_HoursService study_HoursService;
+
+    @Autowired
+    private PersonRepository personRepository;
+
+    @Autowired
+    private MaterialRepository materialRepository;
 
     public Study_HoursController (Study_HoursService study_HoursService){
         this.study_HoursService = study_HoursService;
@@ -42,8 +54,27 @@ public class Study_HoursController {
             logger.debug("Horas de estudo lançadas com sucesso");
             return ResponseEntity.ok(created);
         } catch (Exception e) {
+            Optional<PersonModel> documento = personRepository.findByDocument(studyHoursDTO.document());
+            Optional<MaterialModel> materialcode = materialRepository.findByMaterialCode(studyHoursDTO.materialCode());
+
+            if (studyHoursDTO.document() == null || studyHoursDTO.document().isBlank()){
+                logger.error("Document está vazio. Verificar.");
+                return ResponseEntity.status(500).body("Document está vazio. Verificar.");
+            }
+            if(!documento.isPresent()){
+                logger.error("Document informado não está vinculado a alguma Person. Verificar.");
+                return ResponseEntity.status(500).body("Document informado não está vinculado a alguma Person. Verificar.");
+            }
+            if (studyHoursDTO.materialCode() == null || studyHoursDTO.materialCode().isBlank()){
+                logger.error("MaterialCode não existe ou está vazio. Verificar.");
+                return ResponseEntity.status(500).body("MaterialCode não existe ou está vazio. Verificar.");
+            }
+            if(!materialcode.isPresent()){
+                logger.error("MaterialCode informado não está vinculado a algum Material. Verificar.");
+                return ResponseEntity.status(500).body("MaterialCode informado não está vinculado a algum Material. Verificar.");
+            }
             logger.error("Erro ao lançar horas de estudo. MaterialCode ou Document estão errados.", e);
-            return ResponseEntity.status(500).body("Erro interno no lançamento de horas. MaterialCode ou Document estão errados.");
+            return ResponseEntity.status(500).body("Erro ao lançar horas de estudo. MaterialCode ou Document estão errados.");
         }
     }
 

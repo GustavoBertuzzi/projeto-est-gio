@@ -34,12 +34,6 @@ public class AuthService implements UserDetailsService {
         );
     }
 
-    public UserDetails loadUserByDocument(String document) {
-        return personRepository.findByDocument(document)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com documento: " + document));
-    }
-
-
 }
 
 

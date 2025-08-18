@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 public interface MaterialRepository extends JpaRepository<MaterialModel, Long> {
     Optional<MaterialModel> findByMaterialCode(String MaterialCode);
     boolean existsByMaterialCodeAndIdPerson(String materialCode, Long idPerson);
-
     boolean existsByMaterialCodeAndIdPersonAndIdMaterialNot(String materialCode, Long idPerson, Long idMaterial);
     Optional<MaterialModel> findByIdPersonAndMaterialCode(Long idPerson, String materialCode);
     List<MaterialModel> findByIdPerson(Long idPerson);
