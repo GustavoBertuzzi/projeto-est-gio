@@ -68,7 +68,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/material/get").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/material/delete").permitAll()
                         .requestMatchers(HttpMethod.POST, "/study/launch").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/study/delete").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/study/delete/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/study/get").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api").permitAll() // do outro código
                         // Qualquer outra rota precisa estar autenticada

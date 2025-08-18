@@ -1,46 +1,41 @@
 package br.com.hst.interniship.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
+import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import br.com.hst.interniship.model.MaterialModel;
-import br.com.hst.interniship.repository.MaterialRepository;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialService {
 
     @Autowired
-    MaterialRepository materialRepository;
-    @Autowired
-    Study_HoursRepository studyHoursRepository;
-    @Autowired
-    PersonRepository personRepository;
+    private MaterialRepository materialRepository;
 
+    @Autowired
+    private Study_HoursRepository studyHoursRepository;
 
-    //Enxutar DeleteMaterial
+    @Autowired
+    private PersonRepository personRepository;
+
+    // DELETE MATERIAL
     public void deleteMaterial(String document, String materialCode) {
 
-        // EXCLUSÃO VIA DOCUMENT
-        if (document != null && !document.isBlank() &&
-                (materialCode == null || materialCode.isBlank())) {
+        // Exclusão via DOCUMENT
+        if (document != null && !document.isBlank() && (materialCode == null || materialCode.isBlank())) {
 
-            PersonModel personModel = personRepository.findByDocument(document)
+            PersonModel person = personRepository.findByDocument(document)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pessoa não encontrada"));
 
-            List<MaterialModel> materiais = materialRepository.findByIdPerson(personModel.getIdPerson());
+            List<MaterialModel> materiais = materialRepository.findByIdPerson((Long) person.getIdPerson());
 
             for (MaterialModel material : materiais) {
                 if (studyHoursRepository.existsByMaterial_IdMaterial(material.getIdMaterial())) {
@@ -48,13 +43,13 @@ public class MaterialService {
                             "Existem horas lançadas para o material " + material.getMaterialCode());
                 }
             }
+
             materialRepository.deleteAll(materiais);
             return;
         }
 
-        // EXCLUSÃO VIA MATERIALCODE
-        if ((document == null || document.isBlank()) &&
-                (materialCode != null && !materialCode.isBlank())) {
+        // Exclusão via MATERIALCODE
+        if ((document == null || document.isBlank()) && (materialCode != null && !materialCode.isBlank())) {
 
             MaterialModel material = materialRepository.findByMaterialCode(materialCode)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado"));
@@ -63,33 +58,31 @@ public class MaterialService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Não é possível excluir um material com horas lançadas");
             }
+
             materialRepository.delete(material);
             return;
         }
-        // REQUISIÇÃO INVÁLIDA
+
+        // Requisição inválida
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                 "É necessário informar pelo menos 'document' ou 'materialCode'");
     }
 
-
-
-
+    // SAVE MATERIAL
     public BaseResponse save(MaterialDTO materialDTO) {
-        BaseResponse baseResponse = new BaseResponse(null, OperationCode.MATERIAL_AlreadyExists.getCode(),
-                OperationCode.MATERIAL_AlreadyExists.getDescription(), null, null);
-
         if (materialRepository.existsByMaterialCodeAndIdPerson(materialDTO.materialCode(), materialDTO.idPerson())) {
-            return baseResponse;
+            return new BaseResponse(null, OperationCode.MATERIAL_AlreadyExists.getCode(),
+                    OperationCode.MATERIAL_AlreadyExists.getDescription(), null, null);
         }
+
         MaterialModel entity = convertToEntity(materialDTO);
         MaterialModel saved = materialRepository.save(entity);
-        baseResponse = new BaseResponse(null, OperationCode.SUCCESSFUL_Operation.getCode(),
+
+        return new BaseResponse(null, OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(), saved, null);
-        return baseResponse;
     }
 
-
-
+    // FIND MATERIALS
     public List<MaterialModel> findByDocument(String document) {
         return materialRepository.findByPersonDocument(document);
     }
@@ -98,67 +91,38 @@ public class MaterialService {
         return materialRepository.findAll();
     }
 
-
     public List<MaterialDTO> findByDocumentAndMaterialCode(String document, String materialCode) {
         return materialRepository.findByDocumentAndMaterialCode(document, materialCode).stream()
                 .map(this::convertToDTO).toList();
     }
 
-
-
+    // UPDATE MATERIAL
     public MaterialDTO update(Long idMaterial, MaterialDTO materialDTOUpdated) {
-        MaterialModel materialModel = materialRepository.findById(idMaterial).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Material com id " + idMaterial + " não encontrado."
-        ));
-
-        if (materialRepository.existsByMaterialCodeAndIdPerson(materialDTOUpdated.materialCode(), materialDTOUpdated.idPerson())
-                && !materialModel.getIdMaterial().equals(idMaterial)) {
-            throw new IllegalStateException("Já existe um material com esse código para essa pessoa");
-        }
+        MaterialModel material = materialRepository.findById(idMaterial)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Material com id " + idMaterial + " não encontrado."));
 
         if (materialRepository.existsByMaterialCodeAndIdPersonAndIdMaterialNot(
-                materialDTOUpdated.materialCode(),
-                materialDTOUpdated.idPerson(),
-                idMaterial
-        )) {
+                materialDTOUpdated.materialCode(), materialDTOUpdated.idPerson(), idMaterial)) {
             throw new IllegalStateException("Já existe um material com esse código para essa pessoa");
         }
 
-        materialModel.setMaterialName(materialDTOUpdated.materialName());
-        materialModel.setMaterialCode(materialDTOUpdated.materialCode());
-        materialModel.setSource(materialDTOUpdated.source());
+        material.setMaterialName(materialDTOUpdated.materialName());
+        material.setMaterialCode(materialDTOUpdated.materialCode());
+        material.setSource(materialDTOUpdated.source());
 
-        MaterialModel updatedMaterialModel = materialRepository.save(materialModel);
-        return convertToDTO(updatedMaterialModel);
+        MaterialModel updated = materialRepository.save(material);
+        return convertToDTO(updated);
     }
 
-
-
-    //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE DTO PARA ENTIDADE
-    private MaterialModel convertToEntity(MaterialDTO materialDTO) {
-        return new MaterialModel(
-                materialDTO.idMaterial(),
-                materialDTO.idPerson(),
-                materialDTO.materialCode(),
-                materialDTO.materialName(),
-                materialDTO.source(),
-                materialDTO.dtStart(),
-                materialDTO.dtEnd()
-        );
+    // DTO ↔ ENTITY CONVERSIONS
+    private MaterialModel convertToEntity(MaterialDTO dto) {
+        return new MaterialModel(dto.idMaterial(), dto.idPerson(), dto.materialCode(),
+                dto.materialName(), dto.source(), dto.dtStart(), dto.dtEnd());
     }
 
-    //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE ENTIDADE PARA DTO
-    private MaterialDTO convertToDTO(MaterialModel materialModel) {
-        return new MaterialDTO(
-                materialModel.getIdMaterial(),
-                materialModel.getIdPerson(),
-                materialModel.getMaterialCode(),
-                materialModel.getMaterialName(),
-                materialModel.getSource(),
-                materialModel.getDtStart(),
-                materialModel.getDtEnd()
-        );
+    private MaterialDTO convertToDTO(MaterialModel model) {
+        return new MaterialDTO(model.getIdMaterial(), model.getIdPerson(), model.getMaterialCode(),
+                model.getMaterialName(), model.getSource(), model.getDtStart(), model.getDtEnd());
     }
-
 }
-

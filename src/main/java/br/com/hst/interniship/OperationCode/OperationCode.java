@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-package OperationCode;
-
-public enum OperationCode {
-=======
 package br.com.hst.interniship.OperationCode;
 
 import lombok.Getter;
@@ -47,5 +42,4 @@ public enum OperationCode {
     public HttpStatus getHttpStatus() {
         return httpStatus;
     }
->>>>>>> 834d3c2e7c754fef44b7b77dcc25779e45715d72
 }

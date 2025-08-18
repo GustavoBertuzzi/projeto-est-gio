@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record StudyHoursDTO(
+
         @NotBlank(message = "Documento é obrigatório")
         @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
         @Column(name="document_person", unique = true)
