@@ -10,8 +10,8 @@ public record StudyHoursDeleteDTO(
         @Column(name="document_person", unique = true)
         String document,
 
-        @NotBlank(message = "Código do Material não pode ser vazio ou nulo")
         @Size(max = 3, message = "Código do Material deve ter no máximo 3 caracteres")
-        String materialCode
+        String materialCode,
 
+        Double hours
 ) {}

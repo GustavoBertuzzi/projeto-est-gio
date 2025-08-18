@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
@@ -14,13 +13,6 @@ import java.util.List;
 
 @Entity(name = "person")
 @Table(name = "person")
-@NoArgsConstructor
-@AllArgsConstructor
-@Getter
-@Setter
-@EqualsAndHashCode
-@Builder
-@Data
 public class PersonModel implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,8 +34,8 @@ public class PersonModel implements UserDetails {
     @Column(name="document_person", unique = true)
     private String document;
 
-    @Min(value = 0, message = "Idade não pode ser negativa")
-    @Max(value = 999, message = "Idade deve ter no máximo 3 dígitos")
+    @Min(value = 1, message = "Idade não pode ser negativa")
+    @Max(value = 120, message = "Idade não deve ser maior que 120")
     @Column(name="age_person")
     private int age;
 
@@ -83,23 +75,63 @@ public class PersonModel implements UserDetails {
     @Override
     public boolean isAccountNonExpired() {
         return true;
-    }
+    } // diz que a conta NÃO está expirada
 
     @JsonIgnore
     @Override
     public boolean isAccountNonLocked() {
         return true;
-    }
+    } // diz que a conta NÃO está bloqueada
 
     @JsonIgnore
     @Override
     public boolean isCredentialsNonExpired() {
         return true;
-    }
+    } // diz que as credenciais (senha) NÃO estão expiradas
 
     @JsonIgnore
     @Override
     public boolean isEnabled() {
         return true;
+    } // diz que a conta está ATIVA
+
+    public Object getName() {
+        return null;
+    }
+
+    public Long getIdPerson() {
+        return idPerson;
+    }
+
+    public String getDocument() {
+        return null;
+    }
+
+    public void setPassword(String encode) {
+
+    }
+
+    public void setName(Object name) {
+
+    }
+
+    public void setDocument(String document) {
+
+    }
+
+    public Object getAge() {
+        return null;
+    }
+
+    public void setAge(Object age) {
+
+    }
+
+    public Object getOcupation() {
+        return null;
+    }
+
+    public void setOcupation(Object ocupation) {
+
     }
 }

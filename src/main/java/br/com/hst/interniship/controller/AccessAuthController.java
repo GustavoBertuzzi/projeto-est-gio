@@ -57,7 +57,7 @@ public class AccessAuthController {
     public ResponseEntity register(@RequestBody @Valid RegisterDTO data) {
 
         if (accessRepository.findByLogin(data.login()).isPresent()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Login já cadastrado");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Login já cadastrado");
         }
 
         String rawPassword = new StringBuilder(data.login()).append(data.password()).toString();

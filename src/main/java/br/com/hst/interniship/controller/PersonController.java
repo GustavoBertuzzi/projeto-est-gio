@@ -48,7 +48,7 @@ public class PersonController {
         log.info("[RequestID: {}] Recebida requisição para atualizar pessoa com ID: {}", requestID, id);
 
         PersonModel updatedPerson = personService.update(id, personModel);
-
+        System.out.println("aqui foiii --------------------");
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", "Pessoa atualizada com sucesso.");
@@ -67,24 +67,6 @@ public class PersonController {
 
         log.info("[RequestID: {}] Pessoa encontrada para o documento: {}", requestID, document);
         return ResponseEntity.ok(person);
-    }
-
-    @GetMapping("/get/{id}")
-    public ResponseEntity<PersonModel> getById(@PathVariable Long id) {
-        String requestID = UUID.randomUUID().toString();
-        log.info("[RequestID: {}] Recebida requisição para buscar pessoa pelo ID: {}", requestID, id);
-        PersonModel person = personService.findById(id);
-        log.info("[RequestID: {}] Pessoa encontrada para o ID: {}", requestID, id);
-        return ResponseEntity.ok(person);
-    }
-
-    @GetMapping("/get/all")
-    public ResponseEntity<List<PersonModel>> getAll() {
-        String requestID = UUID.randomUUID().toString();
-        log.info("[RequestID: {}] Recebida requisição para buscar todas as pessoas.", requestID);
-        List<PersonModel> people = personService.findAll();
-        log.info("[RequestID: {}] Encontradas {} pessoas.", requestID, people.size());
-        return ResponseEntity.ok(people);
     }
 
     @DeleteMapping("/delete/{id}")
