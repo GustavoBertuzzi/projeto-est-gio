@@ -1,6 +1,7 @@
 package br.com.hst.interniship.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -130,9 +131,17 @@ public class MaterialService {
     }
 
 
-    public List<MaterialDTO> findByDocumentAndMaterialCode(String document, String materialCode) {
-        return materialRepository.findByDocumentAndMaterialCode(document, materialCode).stream()
-                .map(this::convertToDTO).toList();
+    public List<MaterialModel> findByDocumentAndMaterialCode(String document, String materialCode) {
+        PersonModel person = personRepository.findByDocument(document)
+                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada para documento: " + document));
+
+        Optional<MaterialModel> optionalMaterial = materialRepository.findByIdPersonAndMaterialCode(
+                person.getIdPerson(), materialCode
+        );
+
+        List<MaterialModel> materials = new ArrayList<>();
+        optionalMaterial.ifPresent(materials::add);
+        return materials;
     }
 
 

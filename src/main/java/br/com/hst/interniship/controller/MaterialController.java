@@ -92,25 +92,61 @@ public class MaterialController {
 
         try {
             List<MaterialModel> materials;
-            //Se documento está vazio, retorna todos. Se documento é inserido, traz materiais do documento inserido
-            if (getDTO.person() != null && getDTO.person().document() != null && !getDTO.person().document().isBlank()) {
-                materials = materialService.findByDocument(getDTO.person().document());
-            } else {
-                materials = materialService.findAll();
+
+            boolean hasDocument = false;
+            if (getDTO.person() != null) {
+                String document = getDTO.person().document();
+                if (document != null && !document.isBlank()) {
+                    hasDocument = true;
+                }
             }
 
-            //Retorna caso não haja nenhum material inserido
-            if(materials.isEmpty()) {return ResponseEntity.ok(new BaseResponse(
-                    getDTO.requestId(), OperationCode.MATERIAL_NotFound.getCode(), "Nenhum material encontrado",
-                    null, OperationCode.MATERIAL_NotFound.getHttpStatus()
-            ));}
+            boolean hasMaterialCode = false;
+            if (getDTO.material() != null) {
+                String materialCode = getDTO.material().materialCode();
+                if (materialCode != null && !materialCode.isBlank()) {
+                    hasMaterialCode = true;
+                }
+            }
 
+
+            if (!hasDocument && !hasMaterialCode) {
+                materials = materialService.findAll();
+
+            } else if (hasDocument && !hasMaterialCode) {
+                materials = materialService.findByDocument(getDTO.person().document());
+
+            } else if (hasDocument && hasMaterialCode) {
+                materials = materialService.findByDocumentAndMaterialCode(
+                        getDTO.person().document(), getDTO.material().materialCode()
+                );
+            } else {
+                return ResponseEntity.badRequest().body(new BaseResponse(
+                        getDTO.requestId(),
+                        OperationCode.INVALID_RequestValue.getCode(),
+                        "É obrigatório informar também o documento ao buscar por materialCode.",
+                        null,
+                        HttpStatus.BAD_REQUEST
+                ));
+            }
+
+            if (materials.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponse(
+                        getDTO.requestId(),
+                        OperationCode.MATERIAL_NotFound.getCode(),
+                        "Nenhum material encontrado",
+                        null,
+                        OperationCode.MATERIAL_NotFound.getHttpStatus()
+                ));
+            }
 
             return ResponseEntity.ok(new BaseResponse(
-                    getDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(), OperationCode.SUCCESSFUL_Operation.getDescription(),
-                    materials, OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+                    getDTO.requestId(),
+                    OperationCode.SUCCESSFUL_Operation.getCode(),
+                    OperationCode.SUCCESSFUL_Operation.getDescription(),
+                    materials,
+                    OperationCode.SUCCESSFUL_Operation.getHttpStatus()
             ));
-
 
         } catch (ResponseStatusException responseStatusException) {
             return ResponseEntity.status(responseStatusException.getStatusCode())
@@ -118,7 +154,7 @@ public class MaterialController {
                             responseStatusException.getReason(), null, OperationCode.INTERNAL_ServerError.getHttpStatus()));
 
         } catch (Exception exception) {
-            log.error("Erro no GET de Material");
+            log.error("Erro no GET de Material", exception);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     getDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
@@ -128,6 +164,7 @@ public class MaterialController {
             ));
         }
     }
+
 
 
 

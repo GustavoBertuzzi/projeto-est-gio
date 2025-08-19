@@ -22,7 +22,7 @@ public class PersonController {
     private final PersonService personService;
 
     @Autowired
-    private PersonRepository personRepository;
+    PersonRepository personRepository;
 
     public PersonController(PersonService personService) {
         this.personService = personService;
