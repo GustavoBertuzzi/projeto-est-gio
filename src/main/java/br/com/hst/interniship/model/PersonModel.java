@@ -5,14 +5,20 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
+
 @Entity(name = "person")
 @Table(name = "person")
+@Getter
+@Setter
+
 public class PersonModel implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -95,43 +101,5 @@ public class PersonModel implements UserDetails {
         return true;
     } // diz que a conta está ATIVA
 
-    public Object getName() {
-        return null;
-    }
-
-    public Long getIdPerson() {
-        return idPerson;
-    }
-
-    public String getDocument() {
-        return null;
-    }
-
-    public void setPassword(String encode) {
-
-    }
-
-    public void setName(Object name) {
-
-    }
-
-    public void setDocument(String document) {
-
-    }
-
-    public Object getAge() {
-        return null;
-    }
-
-    public void setAge(Object age) {
-
-    }
-
-    public Object getOcupation() {
-        return null;
-    }
-
-    public void setOcupation(Object ocupation) {
-
-    }
 }
+

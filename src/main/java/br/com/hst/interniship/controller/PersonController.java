@@ -64,7 +64,6 @@ public class PersonController {
         log.info("[RequestID: {}] Recebida requisição para buscar pessoa pelo documento: {}", requestID, document);
 
         PersonModel person = personService.getByDocument(document);
-
         log.info("[RequestID: {}] Pessoa encontrada para o documento: {}", requestID, document);
         return ResponseEntity.ok(person);
     }
