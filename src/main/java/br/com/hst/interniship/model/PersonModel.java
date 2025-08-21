@@ -101,5 +101,16 @@ public class PersonModel implements UserDetails {
         return true;
     } // diz que a conta está ATIVA
 
+    @Override
+    public String toString() {
+        return "PersonModel{" +
+                "idPerson=" + idPerson +
+                ", name='" + name + '\'' +
+                ", document='" + document + '\'' +
+                ", age=" + age +
+                ", ocupation='" + ocupation + '\'' +
+                '}';
+    }
+
 }
 

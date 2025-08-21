@@ -72,4 +72,16 @@ public class MaterialModel {
             dtEnd = LocalDate.now();
         }
     }
+
+    @Override
+    public String toString() {
+        return "MaterialModel{" +
+                "idMaterial=" + idMaterial +
+                ", materialCode='" + materialCode + '\'' +
+                ", materialName='" + materialName + '\'' +
+                ", source='" + source + '\'' +
+                ", idPerson=" + idPerson +
+                '}';
+    }
+
 }

@@ -44,4 +44,15 @@ public class Study_HoursModel {
     public void setLastUpdate() {
         this.dt_last_update = LocalDateTime.now();
     }
+
+    @Override
+    public String toString() {
+        return "Study_HoursModel{" +
+                "idStudyHours=" + id_study_hours +
+                ", hours=" + hours +
+                ", person=" + (person != null ? person.getIdPerson() : null) +
+                ", material=" + (material != null ? material.getIdMaterial() : null) +
+                '}';
+    }
+
 }
