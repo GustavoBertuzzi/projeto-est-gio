@@ -2,12 +2,19 @@ package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.MaterialModel;
+import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialGetResponse;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.repository.PersonRepository;
+import br.com.hst.interniship.security.SecurityConfig;
 import br.com.hst.interniship.service.BaseResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.slf4j.Logger;
@@ -27,6 +34,8 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/material")
+@Tag(name = "material", description = "CRUD de Materiais")
+@SecurityRequirement(name = SecurityConfig.SECURITY)
 public class MaterialController {
 
     private static final Logger log = LoggerFactory.getLogger(MaterialController.class);
@@ -38,12 +47,26 @@ public class MaterialController {
 
     //Salvar Material estudado (/material/insert)
     @PostMapping("/insert")
+    @Operation(summary = "Insere um novo material", description = "Adiciona um novo material para uma pessoa")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Material criado com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Inserção de dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Não autorizado. O token não foi fornecido ou é inválido."),
+            @ApiResponse(responseCode = "403", description = "Acesso negado. O usuário não tem permissão para realizar esta operação."),
+            @ApiResponse(responseCode = "409", description = "Conflito. O Material inserido já existe no sistema"),
+            @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
+    })
     public ResponseEntity<?> insert(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
         log.info("Requisição de Inserção de Material");
 
         try {
-            Long idPerson = personRepository.findByDocument(materialRequestDTO.person().document())
-                    .orElseThrow(null).getIdPerson();
+
+            PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Usuário não encontrado com o documento: " + materialRequestDTO.person().document()
+                    ));
+            Long idPerson = person.getIdPerson();
+
 
             MaterialDTO materialDTO = new MaterialDTO(
                     null,
@@ -87,6 +110,15 @@ public class MaterialController {
 
     //Trazer Material estudado (/material/get)
     @GetMapping("/get")
+    @Operation(summary = "Requisição de Materiais", description = "Lista os materiais com base em dados inseridos")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso"),
+            @ApiResponse(responseCode = "204", description = "Nenhum material foi encontrado com os parâmetros fornecidos."),
+            @ApiResponse(responseCode = "400", description = "Parâmetros inválidos no corpo da requisição."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para realizar consultas."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta.")
+    })
     public ResponseEntity<BaseResponse> get(@RequestBody @Valid MaterialRequestDTO getDTO) {
         log.info("Requisição GET de Materiais");
 
@@ -170,6 +202,15 @@ public class MaterialController {
 
     //Atualizar Material estudado (/material/update)
     @PutMapping("/update")
+    @Operation(summary = "Atualiza material existente", description = "Atualiza os dados de um material já cadastrado.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Material atualizado com sucesso."),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos no corpo da requisição."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para atualizar o material."),
+            @ApiResponse(responseCode = "404", description = "Material não encontrado para o código informado."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a atualização.")
+    })
     public ResponseEntity<BaseResponse> update(@RequestBody @Valid MaterialRequestDTO materialDTO) {
         log.info("Requisição UPDATE de Material para documento {}", materialDTO.person().document());
         try {
@@ -197,6 +238,15 @@ public class MaterialController {
 
 
     @DeleteMapping("/delete")
+    @Operation(summary = "Deleta um material existente", description = "Exclui material pelas informações inseridas.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Material excluído com sucesso."),
+            @ApiResponse(responseCode = "400", description = "Parâmetro ou requisição inválida."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui a permissão para excluir o Material."),
+            @ApiResponse(responseCode = "404", description = "Material não encontrado pelo código informado."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a exclusão do Material.")
+    })
     public ResponseEntity<BaseResponse> delete(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
         log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 

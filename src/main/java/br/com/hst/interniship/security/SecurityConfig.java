@@ -1,5 +1,7 @@
 package br.com.hst.interniship.security;
 
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +21,7 @@ import br.com.hst.interniship.service.AuthService;
 
 @Configuration
 @EnableWebSecurity
+@SecurityScheme(name = SecurityConfig.SECURITY, type = SecuritySchemeType.HTTP, bearerFormat = "JWT", scheme = "bearer")
 public class SecurityConfig {
 
     @Autowired
@@ -26,6 +29,8 @@ public class SecurityConfig {
 
     @Autowired
     private AuthService authService;
+
+    public static final String SECURITY = "bearerAuth";
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
@@ -61,7 +66,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/person/update").permitAll()
                         .requestMatchers(HttpMethod.GET, "/person/get").permitAll()
                         .requestMatchers("/material/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/material/insert").permitAll()
+                        .requestMatchers("/*").permitAll()
+                        .requestMatchers("/v3/api-docs.yaml", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()                        .requestMatchers(HttpMethod.POST, "/material/insert").permitAll()
                         .requestMatchers(HttpMethod.POST, "/access/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/access/login").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/material/update").permitAll()

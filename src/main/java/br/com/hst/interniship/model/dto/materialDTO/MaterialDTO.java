@@ -1,5 +1,6 @@
 package br.com.hst.interniship.model.dto.materialDTO;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,16 +17,22 @@ public record MaterialDTO(
 
         @NotBlank(message = "Código do material não pode ser vazio")
         @Size(max = 3, message = "Código do material deve ter no máximo 3 caracteres")
+        @Schema(description = "Código do Material em 3 caracteres", example = "LUA")
         String materialCode,
 
         @NotBlank(message = "Nome do material não pode ser vazio")
         @Size(max = 50, message = "Nome do material deve ter no máximo 50 caracteres")
+        @Schema(description = "Nome do material em 50 caracteres", example = "Curso de Linguagem de Programação LUA")
         String materialName,
 
         @NotBlank(message = "Não pode ser vazio")
+        @Schema(description = "Fonte do material", example = "www.cursos-gratuitos.com.br")
         String source,
 
+        @Schema(description = "Data de início do material", example = "2025-07-22")
         LocalDate dtStart,
+
+        @Schema(description = "Data de término do material", example = "2025-08-22")
         LocalDate dtEnd
 ) {
 }
