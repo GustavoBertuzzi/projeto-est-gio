@@ -1,3 +1,4 @@
+
 -- Inserindo pessoas
 insert into person (name, document, age, ocupation) values
 ('John Doe', '123456789', 30, 'Developer'),
