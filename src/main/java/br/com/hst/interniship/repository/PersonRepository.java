@@ -9,4 +9,3 @@ public interface PersonRepository extends JpaRepository<PersonModel, Long> {
     Optional<PersonModel> findByDocument(String document);
     Optional<PersonModel> findByName(String name);
 }
-
