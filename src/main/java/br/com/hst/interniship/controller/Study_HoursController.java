@@ -7,6 +7,10 @@ import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.service.BaseResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +48,14 @@ public class Study_HoursController {
 
     //Salvar Horas de Estudo  (/study/launch)
     @PostMapping("/launch")
+    @Operation(summary = "Lança horas de estudo", description = "Adiciona horas de estudo para um material já existente.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Horas de estudo registradas com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Inserção de dados inválidos"),
+            @ApiResponse(responseCode = "401", description = "Não autorizado. O token não foi fornecido ou é inválido."),
+            @ApiResponse(responseCode = "403", description = "Acesso negado. O usuário não tem permissão para lançar horas."),
+            @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
+    })
     public ResponseEntity<?> launch(@RequestBody @Valid StudyHoursDTO studyHoursDTO) {
         logger.info("Recebida requisição para salvar horas de estudo: {}", studyHoursDTO);
 
@@ -82,6 +94,16 @@ public class Study_HoursController {
 
     // Apagar Horas de Estudo (/study/delete)
     @DeleteMapping("/delete")
+    @Operation(summary = "Exclui horas de estudo", description = "Exclui (subtrai) horas de estudo de um material. " +
+            "Pode apagar todas as horas ou apenas parcialmente (exemplo: excluir 3 horas das 12 lançadas para um material.)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Horas excluídas com sucesso."),
+            @ApiResponse(responseCode = "400", description = "Parâmetro ou requisição inválida."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui a permissão para excluir horas de estudo."),
+            @ApiResponse(responseCode = "404", description = "Material não encontrado pelo código informado."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a exclusão das horas.")
+    })
     public ResponseEntity<?> delete(@RequestBody @Valid StudyHoursDeleteDTO studyHoursDeleteDTO) {
         logger.info("Recebida requisição para deletar horas de estudo: {}", studyHoursDeleteDTO);
 
@@ -137,6 +159,14 @@ public class Study_HoursController {
 
     // Trazer Material estudado (/study/get)
     @GetMapping("/get")
+    @Operation(summary = "Requisição de Horas estudadas", description = "Lista as horas lançadas para todos os materiais.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso"),
+            @ApiResponse(responseCode = "400", description = "Parâmetros inválidos no corpo da requisição."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para realizar consultas."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta.")
+    })
     public ResponseEntity<?> get() {
         logger.info("Recebida requisição para trazer todas as horas de estudo");
         try {
@@ -151,7 +181,18 @@ public class Study_HoursController {
 
 
     @GetMapping("/get/{document}")
-    public ResponseEntity<?> getById(@PathVariable String document){
+    @Operation(summary = "Requisição de Materiais", description = "Lista os materiais com base em dados inseridos")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso"),
+            @ApiResponse(responseCode = "204", description = "Nada foi encontrado com o documento fornecido."),
+            @ApiResponse(responseCode = "400", description = "Parâmetros inválidos no corpo da requisição."),
+            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido."),
+            @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para realizar consultas."),
+            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta.")
+    })
+    public ResponseEntity<?> getById(
+            @Parameter(name = "document", description = "Documento da pessoa", example = "12345678900")
+            @PathVariable String document){
         logger.info("Recebida requisição para trazer todas as horas de estudo do documento:" + document);
         try {
             Optional<PersonModel> personOpt = personRepository.findByDocument(document);
