@@ -1,7 +1,9 @@
 package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
 import br.com.hst.interniship.repository.PersonRepository;
+import br.com.hst.interniship.security.SecurityConfig;
 import br.com.hst.interniship.service.PersonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -28,6 +31,9 @@ public class PersonController {
     @Autowired
     PersonRepository personRepository;
 
+    @Autowired
+    SecurityConfig securityConfig;
+
     public PersonController(PersonService personService) {
         this.personService = personService;
     }
@@ -43,39 +49,48 @@ public class PersonController {
             @ApiResponse(responseCode = "409", description = "Conflito. A pessoa inserida já existe no sistema"),
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
     })
-    public ResponseEntity<?> insert(@RequestBody @Valid PersonModel personModel) {
+    public ResponseEntity<?> insert(@RequestBody @Valid PersonDTO personDTO) {
         String requestID = UUID.randomUUID().toString();
-        logger.info("[RequestID: {}] Recebida requisição para cadastrar nova pessoa: {}", requestID, personModel.getName());
+        logger.info("[RequestID: {}] Recebida requisição para cadastrar nova pessoa: {}", requestID, personDTO.name());
 
 
-        if (personModel.getName() == null || personModel.getName().isBlank()) {
+        if (personDTO.name() == null || personDTO.name().isBlank()) {
             logger.error("[RequestID: {}] Falha de validação: 'name' está vazio ou nulo.", requestID);
             return ResponseEntity.badRequest().body("Name é obrigatório");
         }
-        if (personModel.getPassword() == null || personModel.getPassword().isBlank()) {
+        if (personDTO.password() == null || personDTO.password().isBlank()) {
             logger.error("[RequestID: {}] Falha de validação: 'password' está vazio ou nulo.", requestID);
             return ResponseEntity.badRequest().body("Password é obrigatório");
         }
-        if (personModel.getDocument() == null || personModel.getDocument().isBlank()) {
+        if (personDTO.document() == null || personDTO.document().isBlank()) {
             logger.error("[RequestID: {}] Falha de validação: 'document' está vazio ou nulo.", requestID);
             return ResponseEntity.badRequest().body("Document é obrigatório");
         }
 
-        if (personRepository.findByDocument(personModel.getDocument()).isPresent()) {
-            logger.error("[RequestID: {}] Document já cadastrado: {}", requestID, personModel.getDocument());
+        if (personRepository.findByDocument(personDTO.document()).isPresent()) {
+            logger.error("[RequestID: {}] Document já cadastrado: {}", requestID, personDTO.document());
             return ResponseEntity.badRequest().body("Document já cadastrado");
         }
-        if (personRepository.findByName(personModel.getName()).isPresent()) {
-            logger.error("[RequestID: {}] Name já cadastrado: {}", requestID, personModel.getName());
+        if (personRepository.findByName(personDTO.name()).isPresent()) {
+            logger.error("[RequestID: {}] Name já cadastrado: {}", requestID, personDTO.name());
             return ResponseEntity.badRequest().body("Name já cadastrado");
         }
 
         try {
-            PersonModel saved = personService.save(personModel);
+            PasswordEncoder passwordEncoder = securityConfig.passwordEncoder();
+
+            PersonModel person = new PersonModel();
+            person.setName(personDTO.name());
+            person.setPassword(passwordEncoder.encode(personDTO.password()));
+            person.setDocument(personDTO.document());
+            person.setAge(personDTO.age());
+            person.setOcupation(personDTO.ocupation());
+            PersonModel saved = personService.save(person);
+
             logger.info("[RequestID: {}] Pessoa cadastrada com sucesso. ID: {}", requestID, saved.getIdPerson());
             return ResponseEntity.status(201).body(saved);
         } catch (Exception e) {
-            logger.error("[RequestID: {}] Erro inesperado ao cadastrar pessoa. DTO: {}", requestID, personModel, e);
+            logger.error("[RequestID: {}] Erro inesperado ao cadastrar pessoa. DTO: {}", requestID, personDTO.name(), e);
             return ResponseEntity.status(500).body("Erro interno ao cadastrar pessoa");
         }
     }

@@ -2,6 +2,7 @@ package br.com.hst.interniship.service;
 
 import br.com.hst.interniship.exception.ResourceNotFoundException;
 import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
 import br.com.hst.interniship.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class PersonServiceTest {
 
     @BeforeEach
     void setup() {
-        person = new PersonModel();
+        person = new PersonDTO();
         person.setIdPerson(1L);
         person.setName("Teste");
         person.setDocument("12345678");

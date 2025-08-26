@@ -1,5 +1,6 @@
 package br.com.hst.interniship.service;
 
+import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -7,6 +8,7 @@ import br.com.hst.interniship.exception.ResourceNotFoundException;
 
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.repository.PersonRepository;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
@@ -32,7 +34,6 @@ public class PersonService {
     }
 
     public PersonModel save(PersonModel person) {
-        person.setPassword(passwordEncoder.encode(person.getPassword()));
         return personRepository.save(person);
     }
 

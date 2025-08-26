@@ -19,7 +19,8 @@ import java.util.List;
 @Getter
 @Setter
 
-public class PersonModel implements UserDetails {
+public class PersonModel {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id_person")
@@ -58,48 +59,6 @@ public class PersonModel implements UserDetails {
     public void updateTime() {
         this.dt_last_update = LocalDateTime.now();
     }
-
-    @JsonIgnore
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
-    }
-
-    @JsonIgnore
-    @Override
-    public String getUsername() {
-        return document;  // o "username" aqui é o documento, pois é o que você usa para login
-    }
-
-    @JsonIgnore
-    @Override
-    public String getPassword() {
-        return password;  // retorna a senha criptografada (não o documento!)
-    }
-
-    @JsonIgnore
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    } // diz que a conta NÃO está expirada
-
-    @JsonIgnore
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    } // diz que a conta NÃO está bloqueada
-
-    @JsonIgnore
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    } // diz que as credenciais (senha) NÃO estão expiradas
-
-    @JsonIgnore
-    @Override
-    public boolean isEnabled() {
-        return true;
-    } // diz que a conta está ATIVA
 
     @Override
     public String toString() {

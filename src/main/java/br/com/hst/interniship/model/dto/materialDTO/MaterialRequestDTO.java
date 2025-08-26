@@ -7,7 +7,7 @@ public record MaterialRequestDTO(
         String requestId,
 
         @Schema(description = "Instância de uma pessoa")
-        PersonDTO person,
+        DocumentDTO person,
 
         @Schema(description = "Instância de variáveis obrigatórias de um material", example = "materialCode")
         MaterialInnerDTO material) {
