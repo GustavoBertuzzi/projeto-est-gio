@@ -120,8 +120,6 @@ public class MaterialService {
         return baseResponse;
     }
 
-
-
     public List<MaterialModel> findByDocument(String document) {
         return materialRepository.findByPersonDocument(document);
     }

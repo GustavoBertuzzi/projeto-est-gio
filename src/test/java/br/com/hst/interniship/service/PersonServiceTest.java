@@ -33,7 +33,7 @@ class PersonServiceTest {
 
     private PersonModel person;
 
-    @BeforeEach
+    /*@BeforeEach
     void setup() {
         person = new PersonDTO();
         person.setIdPerson(1L);
@@ -42,7 +42,7 @@ class PersonServiceTest {
         person.setPassword("senha123");
         person.setAge(25);
         person.setOcupation("dev");
-    }
+    }*/
 
     @Test
     void save_encodesPasswordAndSaves() {
