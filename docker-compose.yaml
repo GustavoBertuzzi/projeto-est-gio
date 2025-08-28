@@ -1,22 +1,49 @@
 version: "3.9"
 
 services:
+  # Serviço principal API
   api:
     build: .
     ports:
-      - "8080:8080"
+      - "8080:8080"   # porta da API continua a mesma
     depends_on:
       - db
+      - rabbitmq
     environment:
+      # PostgreSQL
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
 
+      # RabbitMQ
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+
+  # Banco de dados PostgreSQL
   db:
     image: postgres:15
+    container_name: api-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"   # porta externa alterada
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # RabbitMQ para API
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: api-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5673:5672"   # porta externa alterada
+      - "15673:15672" # painel web externo alterado
+
+volumes:
+  pgdata:
