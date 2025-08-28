@@ -1,12 +1,15 @@
 package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
+import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialGetResponse;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
+import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
+import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.security.SecurityConfig;
 import br.com.hst.interniship.service.BaseResponse;
@@ -15,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.Access;
 import jakarta.validation.Valid;
 
 import org.slf4j.Logger;
@@ -22,12 +26,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,6 +49,10 @@ public class MaterialController {
     PersonRepository personRepository;
     @Autowired
     MaterialService materialService;
+    @Autowired
+    AuditoryProducer auditoryProducer;
+
+
 
     //Salvar Material estudado (/material/insert)
     @PostMapping("/insert")
@@ -60,6 +69,7 @@ public class MaterialController {
         log.info("Requisição de Inserção de Material");
 
         try {
+            String login = SecurityContextHolder.getContext().getAuthentication().getName();
 
             PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document())
                     .orElseThrow(() -> new RuntimeException(
@@ -80,6 +90,18 @@ public class MaterialController {
 
             BaseResponse savedMaterialDTO = materialService.save(materialDTO);
             savedMaterialDTO.setRequestId((materialRequestDTO.requestId()));
+
+
+            RabbitMQDTO<MaterialDTO, MaterialRequestDTO> rabbitMQDTO = new RabbitMQDTO<>(
+                    login,
+                    savedMaterialDTO.getRequestId(),
+                    materialDTO,
+                    materialRequestDTO,
+                    LocalDateTime.now()
+            );
+
+            auditoryProducer.sendAuditory(rabbitMQDTO);
+
             return ResponseEntity
                     .status(Optional.ofNullable(savedMaterialDTO.getHttpStatus()).orElse(HttpStatus.OK))
                     .body(savedMaterialDTO);
