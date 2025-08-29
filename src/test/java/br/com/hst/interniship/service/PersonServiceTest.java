@@ -7,7 +7,6 @@ import br.com.hst.interniship.repository.PersonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -35,7 +34,8 @@ class PersonServiceTest {
 
     @BeforeEach
     void setup() {
-        person = new PersonDTO();
+        // Criando PersonModel diretamente, que é compatível com o serviço
+        person = new PersonModel();
         person.setIdPerson(1L);
         person.setName("Teste");
         person.setDocument("12345678");
