@@ -4,9 +4,9 @@ import br.com.hst.interniship.service.BaseResponse;
 
 import java.time.LocalDateTime;
 
-public record RabbitMQDTO <T, R>(String user,
-                          String requestId,
-                          T request,
-                          R response,
-                          LocalDateTime date) {
+public record RabbitMQDTO (String user,
+                           String requestId,
+                           Object request,
+                           Object response,
+                           LocalDateTime date) {
 }

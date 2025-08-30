@@ -24,13 +24,16 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -52,8 +55,6 @@ public class MaterialController {
     @Autowired
     AuditoryProducer auditoryProducer;
 
-
-
     //Salvar Material estudado (/material/insert)
     @PostMapping("/insert")
     @Operation(summary = "Insere um novo material", description = "Adiciona um novo material para uma pessoa")
@@ -69,7 +70,6 @@ public class MaterialController {
         log.info("Requisição de Inserção de Material");
 
         try {
-            String login = SecurityContextHolder.getContext().getAuthentication().getName();
 
             PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document())
                     .orElseThrow(() -> new RuntimeException(
@@ -91,9 +91,11 @@ public class MaterialController {
             BaseResponse savedMaterialDTO = materialService.save(materialDTO);
             savedMaterialDTO.setRequestId((materialRequestDTO.requestId()));
 
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            AccessModel accessModel = (AccessModel) authentication.getPrincipal();
 
-            RabbitMQDTO<MaterialDTO, MaterialRequestDTO> rabbitMQDTO = new RabbitMQDTO<>(
-                    login,
+            RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
+                    accessModel.getLogin(),
                     savedMaterialDTO.getRequestId(),
                     materialDTO,
                     materialRequestDTO,
