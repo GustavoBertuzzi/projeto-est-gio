@@ -71,10 +71,6 @@ public class PersonController {
             logger.error("[RequestID: {}] Document já cadastrado: {}", requestID, personDTO.document());
             return ResponseEntity.badRequest().body("Document já cadastrado");
         }
-        if (personRepository.findByName(personDTO.name()).isPresent()) {
-            logger.error("[RequestID: {}] Name já cadastrado: {}", requestID, personDTO.name());
-            return ResponseEntity.badRequest().body("Name já cadastrado");
-        }
 
         try {
             PasswordEncoder passwordEncoder = securityConfig.passwordEncoder();
@@ -125,13 +121,7 @@ public class PersonController {
                     return ResponseEntity.badRequest().body("Document já vinculado a outra pessoa");
                 }
             }
-            if (personModel.getName() != null && !personModel.getName().isBlank()) {
-                Optional<PersonModel> byName = personRepository.findByName(personModel.getName());
-                if (byName.isPresent() && !byName.get().getIdPerson().equals(id)) {
-                    logger.error("[RequestID: {}] Name em conflito para ID: {} -> name: {}", requestID, id, personModel.getName());
-                    return ResponseEntity.badRequest().body("Name já vinculado a outra pessoa");
-                }
-            }
+
 
             PersonModel updated = personService.update(id, personModel);
             logger.info("[RequestID: {}] Pessoa com ID: {} atualizada com sucesso.", requestID, id);
