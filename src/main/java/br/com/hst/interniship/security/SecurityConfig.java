@@ -21,7 +21,12 @@ import br.com.hst.interniship.service.AuthService;
 
 @Configuration
 @EnableWebSecurity
-@SecurityScheme(name = SecurityConfig.SECURITY, type = SecuritySchemeType.HTTP, bearerFormat = "JWT", scheme = "bearer")
+@SecurityScheme(
+        name = SecurityConfig.SECURITY,
+        type = SecuritySchemeType.HTTP,
+        bearerFormat = "JWT",
+        scheme = "bearer"
+)
 public class SecurityConfig {
 
     @Autowired
@@ -60,6 +65,15 @@ public class SecurityConfig {
                         // Rotas públicas
                         .requestMatchers(HttpMethod.POST, "/access/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/access/login").permitAll()
+
+                        // 🔓 Liberar Swagger e OpenAPI
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+
+                        // Qualquer outra rota precisa de autenticação
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
@@ -67,3 +81,4 @@ public class SecurityConfig {
                 .build();
     }
 }
+ 
