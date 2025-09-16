@@ -22,7 +22,8 @@ public class AuditoryProducer {
 
     public void sendAuditory(RabbitMQDTO rabbitMQDTO) {
         // Envia a mensagem para o exchange correto
+        log.info("Enviando mensagem para auditoria.exchange");
         rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_KEY, rabbitMQDTO);
-        log.warn("Mensagem enviada para auditoria: " + rabbitMQDTO);
+        log.info("Mensagem enviada para auditoria.exchange: {}", rabbitMQDTO);
     }
 }
