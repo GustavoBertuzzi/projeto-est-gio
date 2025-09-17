@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.Access;
 import jakarta.validation.Valid;
 
+import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,68 +67,34 @@ public class MaterialController {
             @ApiResponse(responseCode = "409", description = "Conflito. O Material inserido já existe no sistema"),
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
     })
-    public ResponseEntity<?> insert(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
+    public ResponseEntity<BaseResponse> insert(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
         log.info("Requisição de Inserção de Material");
 
         try {
+            BaseResponse savedMaterialDTO = materialService.save(materialRequestDTO);
+            savedMaterialDTO.setRequestId(materialRequestDTO.requestId());
 
-            PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document())
-                    .orElseThrow(() -> new RuntimeException(
-                            "Usuário não encontrado com o documento: " + materialRequestDTO.person().document()
-                    ));
-            Long idPerson = person.getIdPerson();
-
-
-            MaterialDTO materialDTO = new MaterialDTO(
-                    null,
-                    idPerson,
-                    materialRequestDTO.material().materialCode(),
-                    materialRequestDTO.material().materialName(),
-                    materialRequestDTO.material().source(),
-                    LocalDate.now(),
-                    null
-            );
-
-            BaseResponse savedMaterialDTO = materialService.save(materialDTO);
-            savedMaterialDTO.setRequestId((materialRequestDTO.requestId()));
-
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            AccessModel accessModel = (AccessModel) authentication.getPrincipal();
-
-            RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
-                    accessModel.getLogin(),
-                    savedMaterialDTO.getRequestId(),
-                    materialDTO,
-                    materialRequestDTO,
-                    LocalDateTime.now()
-            );
-
-            auditoryProducer.sendAuditory(rabbitMQDTO);
-
-            return ResponseEntity
-                    .status(Optional.ofNullable(savedMaterialDTO.getHttpStatus()).orElse(HttpStatus.OK))
-                    .body(savedMaterialDTO);
+            return ResponseEntity.ok().body(savedMaterialDTO);
 
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
                     materialRequestDTO.requestId(),
-                    OperationCode.INTERNAL_ServerError.getCode(),
-                    responseStatusException.getReason(),
+                    responseStatusException.getStatusCode().toString(),
+                    responseStatusException.getReason() + ": Erro ao processar MATERIAL INSERT",
                     null,
-                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+                    HttpStatus.valueOf(responseStatusException.getStatusCode().value())
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
         } catch (Exception exception) {
-            log.error("Erro inesperado ao inserir material", exception);
-            BaseResponse error = new BaseResponse(
+            log.error("Erro inesperado ao inserir material: {}", exception.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialRequestDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
                     null,
                     OperationCode.INTERNAL_ServerError.getHttpStatus()
-            );
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+            ));
         }
     }
 
@@ -145,44 +112,40 @@ public class MaterialController {
     })
     public ResponseEntity<BaseResponse> get(@RequestBody @Valid MaterialRequestDTO getDTO) {
         log.info("Requisição GET de Materiais");
+        boolean hasDocument = false;
+        boolean hasMaterialCode = false;
+
+        if (getDTO.person() != null) {
+            if (getDTO.person().document() != null && !getDTO.person().document().isBlank()) {
+                hasDocument = true;
+            }
+        }
+
+        if (getDTO.material() != null) {
+            if (getDTO.material().materialCode() != null && !getDTO.material().materialCode().isBlank()) {
+                hasMaterialCode = true;
+            }
+        }
 
         try {
             List<MaterialModel> materials;
 
-            boolean hasDocument = false;
-            if (getDTO.person() != null) {
-                String document = getDTO.person().document();
-                if (document != null && !document.isBlank()) {
-                    hasDocument = true;
-                }
-            }
-
-            boolean hasMaterialCode = false;
-            if (getDTO.material() != null) {
-                String materialCode = getDTO.material().materialCode();
-                if (materialCode != null && !materialCode.isBlank()) {
-                    hasMaterialCode = true;
-                }
-            }
-
-
-            if (!hasDocument && !hasMaterialCode) {
+            if (!(hasDocument) && !(hasMaterialCode)) {
                 materials = materialService.findAll();
 
-            } else if (hasDocument && !hasMaterialCode) {
+            } else if ((hasDocument) && !(hasMaterialCode)){
                 materials = materialService.findByDocument(getDTO.person().document());
 
-            } else if (hasDocument && hasMaterialCode) {
-                materials = materialService.findByDocumentAndMaterialCode(
-                        getDTO.person().document(), getDTO.material().materialCode()
-                );
+            } else if (hasDocument) {
+                materials = materialService.findByDocumentAndMaterialCode(getDTO.person().document(), getDTO.material().materialCode());
+
             } else {
                 return ResponseEntity.badRequest().body(new BaseResponse(
                         getDTO.requestId(),
                         OperationCode.INVALID_RequestValue.getCode(),
-                        "É obrigatório informar também o documento ao buscar por materialCode.",
-                        null,
-                        HttpStatus.BAD_REQUEST
+                        OperationCode.INVALID_RequestValue.getDescription(),
+                        getDTO,
+                        OperationCode.INVALID_RequestValue.getHttpStatus()
                 ));
             }
 
@@ -190,8 +153,8 @@ public class MaterialController {
                 return ResponseEntity.ok(new BaseResponse(
                         getDTO.requestId(),
                         OperationCode.MATERIAL_NotFound.getCode(),
-                        "Nenhum material encontrado",
-                        null,
+                        OperationCode.MATERIAL_NotFound.getDescription(),
+                        materials,
                         OperationCode.MATERIAL_NotFound.getHttpStatus()
                 ));
             }
@@ -205,12 +168,15 @@ public class MaterialController {
             ));
 
         } catch (ResponseStatusException responseStatusException) {
-            return ResponseEntity.status(responseStatusException.getStatusCode())
-                    .body(new BaseResponse(getDTO.requestId(), OperationCode.INTERNAL_ServerError.getCode(),
-                            responseStatusException.getReason(), null, OperationCode.INTERNAL_ServerError.getHttpStatus()));
+            log.warn("Catch -> ResponseStatusException em Material Controller / Get");
+            return ResponseEntity.status(responseStatusException.getStatusCode()).body(new BaseResponse(
+                    getDTO.requestId(),
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    responseStatusException.getReason(),
+                    null, OperationCode.INTERNAL_ServerError.getHttpStatus()));
 
         } catch (Exception exception) {
-            log.error("Erro no GET de Material", exception);
+            log.error("Catch -> Exception em Material Controller / Get: ", exception);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     getDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
@@ -240,18 +206,19 @@ public class MaterialController {
         try {
             BaseResponse response = materialService.update(materialDTO.person().document(), materialDTO);
             return ResponseEntity.status(response.getHttpStatus()).body(response);
+
         } catch (ResponseStatusException responseStatusException) {
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(new BaseResponse(
+                    materialDTO.requestId(),
+                    responseStatusException.getStatusCode().toString(),
+                    responseStatusException.getReason() + ": Erro ao processar MATERIAL UPDATE",
                     null,
-                    OperationCode.INTERNAL_ServerError.getCode(),
-                    responseStatusException.getReason(),
-                    null,
-                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+                    HttpStatus.valueOf(responseStatusException.getStatusCode().value())
             ));
         } catch (Exception exception) {
             log.error("Erro ao atualizar material para documento {}", materialDTO.person().document(), exception);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    null,
+                    materialDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
                     null,
@@ -275,26 +242,28 @@ public class MaterialController {
         log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 
         try {
-            String materialCode = deleteDTO.material().materialCode();
-            BaseResponse response = materialService.deleteMaterial(deleteDTO.person().document(), deleteDTO.material().materialCode(), deleteDTO.requestId());
+            BaseResponse response = materialService.deleteMaterial(deleteDTO);
             return ResponseEntity.status(response.getHttpStatus()).body(response);
 
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
-                    deleteDTO.requestId(), OperationCode.INTERNAL_ServerError.getCode(),
-                    responseStatusException.getReason(), null, OperationCode.INTERNAL_ServerError.getHttpStatus()
+                    deleteDTO.requestId(),
+                    responseStatusException.getStatusCode().toString(),
+                    responseStatusException.getReason() + ": Erro ao processar MATERIAL DELETE",
+                    null,
+                    HttpStatus.valueOf(responseStatusException.getStatusCode().value())
             );
-
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
         } catch (Exception exception) {
             log.error("Erro ao deletar material para documento {}", deleteDTO.person().document(), exception);
-            BaseResponse erro = new BaseResponse(
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     deleteDTO.requestId(),
-                    OperationCode.INTERNAL_ServerError.getCode(), OperationCode.INTERNAL_ServerError.getDescription(),
-                    null, OperationCode.INTERNAL_ServerError.getHttpStatus()
-            );
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(erro);
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+            ));
         }
     }
 

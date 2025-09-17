@@ -1,24 +1,16 @@
 package br.com.hst.interniship.model;
 
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
 
+import java.time.LocalDateTime;
 
 @Entity(name = "person")
 @Table(name = "person")
 @Getter
 @Setter
-
 public class PersonModel {
 
     @Id
@@ -29,12 +21,8 @@ public class PersonModel {
     @NotBlank(message = "O nome é obrigatório")
     @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
-    @Column(name="name_person", unique = true)
+    @Column(name="name_person")
     private String name;
-
-    @Column(nullable = false)
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private String password;
 
     @NotBlank(message = "Documento é obrigatório")
     @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
@@ -44,7 +32,7 @@ public class PersonModel {
     @Min(value = 1, message = "Idade não pode ser negativa")
     @Max(value = 120, message = "Idade não deve ser maior que 120")
     @Column(name="age_person")
-    private int age;
+    private Integer age;
 
     @Size(max = 50, message = "Ocupação deve ter no máximo 50 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]*$", message = "Ocupação deve ter apenas letras")
@@ -53,6 +41,17 @@ public class PersonModel {
 
     @Column(name="date_person")
     private LocalDateTime dt_last_update;
+
+    public PersonModel() {
+        // construtor vazio obrigatório para JPA
+    }
+
+    public PersonModel(String name, String document, Integer age, String ocupation) {
+        this.name = name;
+        this.document = document;
+        this.age = age;
+        this.ocupation = ocupation;
+    }
 
     @PrePersist
     @PreUpdate
@@ -70,6 +69,4 @@ public class PersonModel {
                 ", ocupation='" + ocupation + '\'' +
                 '}';
     }
-
 }
-

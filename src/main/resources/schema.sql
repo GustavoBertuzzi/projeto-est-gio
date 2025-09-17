@@ -31,8 +31,8 @@ CREATE TABLE IF NOT EXISTS study_hours (
 insert into access (login, password) values
 ('default', '$2a$10$7OS6HhAA8Cin8lP3.PJ.i.1WTS25b9Y2XM/NMrA1Z7nIolVozP.oi');
 
-insert into person (name_person, document_person, age_person, ocupation_person, password) values
-('John Doe', '123456789', 30, 'Developer', '$2a$10$QodB2TC/L7a8Ar44jaMSreHtEpff9KMsKyn8iBh9xNOu2GPfIa5xG');
+insert into person (name_person, document_person, age_person, ocupation_person) values
+('John Doe', '123456789', 30, 'Developer');
 
 insert into material (id_person, material_code, material_name, source) values
 ( 1, 'CDA', 'Curso DEV Alura', 'alura.com.br');

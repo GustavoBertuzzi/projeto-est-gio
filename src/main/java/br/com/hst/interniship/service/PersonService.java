@@ -1,67 +1,55 @@
 package br.com.hst.interniship.service;
 
-import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 import br.com.hst.interniship.exception.ResourceNotFoundException;
-
 import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
+import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
 import br.com.hst.interniship.repository.PersonRepository;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PersonService {
 
-    private final PersonRepository personRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final PersonRepository repository;
 
-    @Autowired
-    public PersonService(PersonRepository personRepository, PasswordEncoder passwordEncoder) {
-        this.personRepository = personRepository;
-        this.passwordEncoder = passwordEncoder;
+    public PersonService(PersonRepository repository) {
+        this.repository = repository;
     }
 
-    public List<PersonModel> findAll() {
-        return personRepository.findAll();
-    }
-
-    public PersonModel findById(Long id) {
-        return personRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Pessoa com id " + id + " não encontrada."));
-    }
-
-    public PersonModel save(PersonModel person) {
-        return personRepository.save(person);
-    }
-
-    public void deleteById(Long id) {
-        if (!personRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Pessoa com id " + id + " não encontrada para exclusão.");
+    public void addPerson(PersonRequestDTO request) {
+        Optional<PersonModel> existing = repository.findByDocument(request.person().document());
+        if (existing.isPresent()) {
+            throw new IllegalArgumentException("Pessoa com este documento já existe.");
         }
-        personRepository.deleteById(id);
+        PersonModel person = new PersonModel(
+                request.person().name(),
+                request.person().document(),
+                request.person().age(),
+                request.person().ocupation()
+        );
+        repository.save(person);
     }
 
-    public PersonModel getByDocument(String document) {
-        return personRepository.findByDocument(document)
-                .orElseThrow(() -> new ResourceNotFoundException("Pessoa com documento " + document + " não encontrada."));
+    public void updatePerson(PersonRequestDTO request) {
+        PersonDTO dto = request.person();
+        PersonModel person = repository.findByDocument(dto.document())
+                .orElseThrow(() -> new ResourceNotFoundException("Pessoa não encontrada para atualização"));
+        person.setName(dto.name());
+        person.setAge(dto.age());
+        person.setOcupation(dto.ocupation());
+        repository.save(person);
     }
 
-    public PersonModel update(Long id, PersonModel dadosAtualizados) {
-        return personRepository.findById(id).map(personToUpdate -> {
-            personToUpdate.setName(dadosAtualizados.getName());
-            personToUpdate.setDocument(dadosAtualizados.getDocument());
-            personToUpdate.setAge(dadosAtualizados.getAge());
-            personToUpdate.setOcupation(dadosAtualizados.getOcupation());
+    public PersonModel getPerson(String document) {
+        return repository.findByDocument(document)
+                .orElseThrow(() -> new ResourceNotFoundException("Pessoa não encontrada"));
+    }
 
-            // Se uma nova senha for fornecida no corpo da requisição, atualiza e criptografa.
-            if (dadosAtualizados.getPassword() != null && !dadosAtualizados.getPassword().isEmpty()) {
-                personToUpdate.setPassword(passwordEncoder.encode(dadosAtualizados.getPassword()));
-            }
-
-            return personRepository.save(personToUpdate);
-        }).orElseThrow(() -> new ResourceNotFoundException("Pessoa com id " + id + " não encontrada para atualização."));
+    public void deletePerson(String document) {
+        PersonModel person = repository.findByDocument(document)
+                .orElseThrow(() -> new ResourceNotFoundException("Pessoa não encontrada para exclusão"));
+        repository.delete(person);
     }
 }
