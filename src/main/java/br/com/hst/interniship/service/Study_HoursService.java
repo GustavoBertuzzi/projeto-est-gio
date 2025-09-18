@@ -14,7 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -34,39 +36,49 @@ public class Study_HoursService {
         this.personRepository = personRepository;
     }
 
-    public List<Study_HoursModel> findAll() {
+    public BaseResponse findStudyHours(@Valid StudyHoursDTO dto) {
+
+        // Caso seja passado um documento
+        if (dto.person() != null && dto.person().document() != null) {
+            String document = dto.person().document();
+            logger.info("Buscando horas de estudo para document={}", document);
+
+            Optional<PersonModel> personOpt = personRepository.findByDocument(document);
+            if (personOpt.isEmpty()) {
+                logger.warn("Nenhuma pessoa encontrada para document={}", document);
+                return new BaseResponse(
+                        null,
+                        OperationCode.PERSON_NotFound.getCode(),
+                        OperationCode.PERSON_NotFound.getDescription(),
+                        null,
+                        OperationCode.PERSON_NotFound.getHttpStatus()
+                );
+            }
+
+            List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
+            logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
+
+            return new BaseResponse(
+                    null,
+                    OperationCode.SUCCESSFUL_Operation.getCode(),
+                    "Horas encontradas com sucesso",
+                    studyHours,
+                    OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+            );
+        }
+
+        // Caso não tenha documento, busca todos
         logger.info("Buscando todas as horas de estudo...");
         List<Study_HoursModel> result = study_hoursRepository.findAll();
         logger.debug("Consulta concluída: {} registros encontrados.", result.size());
-        return result;
-    }
 
-    public List<Study_HoursModel> findByPerson(PersonModel person) {
-        logger.info("Buscando horas para pessoa: {}", person.getDocument());
-        return study_hoursRepository.findByPerson(person);
-    }
-
-    public BaseResponse findByDocument(String document) {
-        logger.info("Buscando horas de estudo para documento: {}", document);
-
-        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
-        if (personOpt.isEmpty()) {
-            logger.warn("Nenhuma pessoa encontrada para document={}", document);
-            return new BaseResponse(null,
-                    OperationCode.PERSON_NotFound.getCode(),
-                    OperationCode.PERSON_NotFound.getDescription(),
-                    null,
-                    OperationCode.PERSON_NotFound.getHttpStatus());
-        }
-
-        List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
-        logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
-
-        return new BaseResponse(null,
+        return new BaseResponse(
+                null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 "Horas encontradas com sucesso",
-                studyHours,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+                result,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+        );
     }
 
     public BaseResponse addHours(@Valid StudyHoursDTO dto) {
@@ -142,12 +154,21 @@ public class Study_HoursService {
         Study_HoursModel saved = study_hoursRepository.save(studyhours);
         logger.debug("Horas lançadas/somadas com sucesso para document={}, materialCode={}", document, materialCode);
 
-        return new BaseResponse(null,
+        Map<String, Object> responseMap = new LinkedHashMap<>();
+        responseMap.put("requestID", "REQ-" + saved.getId_study_hours());
+        responseMap.put("person", Map.of("document", saved.getPerson().getDocument()));
+        responseMap.put("material", Map.of("materialCode", saved.getMaterial().getMaterialCode()));
+        responseMap.put("hours", saved.getHours());
+
+        return new BaseResponse(
+                null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
-                saved,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+                responseMap,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+        );
     }
+
 
     public BaseResponse delete(@Valid StudyHoursDeleteDTO dto) {
         String document = dto.person().document();

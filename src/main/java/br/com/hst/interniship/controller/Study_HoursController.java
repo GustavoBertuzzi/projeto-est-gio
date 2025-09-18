@@ -51,21 +51,7 @@ public class Study_HoursController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "Requisição de Horas estudadas", description = "Lista as horas lançadas para todos os materiais.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Parâmetros inválidos"),
-            @ApiResponse(responseCode = "401", description = "Token de autenticação ausente ou inválido"),
-            @ApiResponse(responseCode = "403", description = "Permissão negada"),
-            @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta")
-    })
-    public ResponseEntity<?> get() {
-        var result = study_HoursService.findAll();
-        return ResponseEntity.ok(result);
-    }
-
-    @GetMapping("/get/{document}")
-    @Operation(summary = "Requisição de Materiais", description = "Lista os materiais e horas lançadas com base em um documento.")
+    @Operation(summary = "Requisição de Horas estudadas", description = "Lista as horas lançadas para um documento ou para todos os materiais.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso"),
             @ApiResponse(responseCode = "204", description = "Nada encontrado para o documento fornecido"),
@@ -74,10 +60,8 @@ public class Study_HoursController {
             @ApiResponse(responseCode = "403", description = "Permissão negada"),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta")
     })
-    public ResponseEntity<?> getById(
-            @Parameter(name = "document", description = "Documento da pessoa", example = "12345678900")
-            @PathVariable String document){
-        var response = study_HoursService.findByDocument(document);
-        return ResponseEntity.status(response.getHttpStatus()).body(response);
+    public ResponseEntity<?> get(@RequestBody @Valid StudyHoursDTO studyHoursDTO) {
+        var result = study_HoursService.findStudyHours(studyHoursDTO);
+        return ResponseEntity.ok(result);
     }
 }
