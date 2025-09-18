@@ -18,7 +18,7 @@ public record StudyHoursDeleteDTO(
 
         @Valid
         @Schema(description = "Informações do material")
-        StudyHoursMaterialDTO material,
+        StudyHoursMaterialCodeDeleteDTO material,
 
         @Schema(description = "ID único da requisição", example = "REQ-001")
         String requestID,

@@ -220,21 +220,31 @@ public class Study_HoursService {
     public BaseResponse deleteByDocumentAndCode(String document, String materialCode) {
         logger.info("Deletando horas para document={} e materialCode={}", document, materialCode);
 
-        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
-        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
+        if (materialCode == null || materialCode.isBlank()) {
+            return deleteAllByDocument(document);
+        }
 
-        if (personOpt.isEmpty() || materialOpt.isEmpty()) {
-            logger.warn("Pessoa ou material não encontrados. document={}, materialCode={}", document, materialCode);
+        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
+        if (personOpt.isEmpty()) {
+            logger.warn("Pessoa não encontrada para document={}", document);
+            return new BaseResponse(null,
+                    OperationCode.PERSON_NotFound.getCode(),
+                    "Pessoa não encontrada",
+                    null,
+                    OperationCode.PERSON_NotFound.getHttpStatus());
+        }
+
+        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
+        if (materialOpt.isEmpty()) {
+            logger.warn("Material não encontrado. materialCode={}", materialCode);
             return new BaseResponse(null,
                     OperationCode.INVALID_RequestValue.getCode(),
-                    "Pessoa ou material inválidos",
+                    "Material inválido",
                     null,
                     OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
-        Optional<Study_HoursModel> studyHours =
-                study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
-
+        Optional<Study_HoursModel> studyHours = study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
         if (studyHours.isEmpty()) {
             logger.warn("Nenhuma hora encontrada para document={} e materialCode={}", document, materialCode);
             return new BaseResponse(null,
@@ -315,4 +325,5 @@ public class Study_HoursService {
                 model,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
+
 }
