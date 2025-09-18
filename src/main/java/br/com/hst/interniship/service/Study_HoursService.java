@@ -4,11 +4,14 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.Study_HoursModel;
+import br.com.hst.interniship.model.dto.StudyHoursDTO;
+import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,24 +20,38 @@ import java.util.Optional;
 @Service
 public class Study_HoursService {
 
-    @Autowired
-    private Study_HoursRepository study_hoursRepository;
+    private static final Logger logger = LoggerFactory.getLogger(Study_HoursService.class);
 
-    @Autowired
-    private MaterialRepository materialRepository;
+    private final Study_HoursRepository study_hoursRepository;
+    private final MaterialRepository materialRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private PersonRepository personRepository;
-
-    public List<Study_HoursModel> findAll() {
-        return study_hoursRepository.findAll();
+    public Study_HoursService(Study_HoursRepository study_hoursRepository,
+                              MaterialRepository materialRepository,
+                              PersonRepository personRepository) {
+        this.study_hoursRepository = study_hoursRepository;
+        this.materialRepository = materialRepository;
+        this.personRepository = personRepository;
     }
 
-    public List<Study_HoursModel> findByPerson(PersonModel person) { return study_hoursRepository.findByPerson(person); }
+    public List<Study_HoursModel> findAll() {
+        logger.info("Buscando todas as horas de estudo...");
+        List<Study_HoursModel> result = study_hoursRepository.findAll();
+        logger.debug("Consulta concluída: {} registros encontrados.", result.size());
+        return result;
+    }
 
-    public BaseResponse addHours(String document, String materialCode, Double hours) {
+    public List<Study_HoursModel> findByPerson(PersonModel person) {
+        logger.info("Buscando horas para pessoa: {}", person.getDocument());
+        return study_hoursRepository.findByPerson(person);
+    }
+
+    public BaseResponse findByDocument(String document) {
+        logger.info("Buscando horas de estudo para documento: {}", document);
+
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
+            logger.warn("Nenhuma pessoa encontrada para document={}", document);
             return new BaseResponse(null,
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
@@ -42,108 +59,53 @@ public class Study_HoursService {
                     OperationCode.PERSON_NotFound.getHttpStatus());
         }
 
-        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
-        if (materialOpt.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.MATERIAL_NotFound.getCode(),
-                    OperationCode.MATERIAL_NotFound.getDescription(),
-                    null,
-                    OperationCode.MATERIAL_NotFound.getHttpStatus());
-        }
-
-        Study_HoursModel studyhours = new Study_HoursModel();
-        studyhours.setPerson(personOpt.get());
-        studyhours.setMaterial(materialOpt.get());
-        studyhours.setHours(hours);
-        Study_HoursModel saved = study_hoursRepository.save(studyhours);
+        List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
+        logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
 
         return new BaseResponse(null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
-                OperationCode.SUCCESSFUL_Operation.getDescription(),
-                saved,
+                "Horas encontradas com sucesso",
+                studyHours,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
 
-    public BaseResponse deleteByDocumentAndCode(String document, String materialCode) {
-        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
-        if (personOpt.isEmpty()) {
+    public BaseResponse addHours(@Valid StudyHoursDTO dto) {
+        String document = dto.person().document();
+        String materialCode = dto.material().materialCode();
+        Double hours = dto.hours();
+
+        logger.info("Lançando horas via DTO: document={}, materialCode={}, hours={}", document, materialCode, hours);
+
+        if (document == null || document.isBlank()) {
+            logger.error("Falha: document vazio");
             return new BaseResponse(null,
-                    OperationCode.PERSON_NotFound.getCode(),
-                    OperationCode.PERSON_NotFound.getDescription(),
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Document não pode ser vazio.",
                     null,
-                    OperationCode.PERSON_NotFound.getHttpStatus());
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
         if (materialCode == null || materialCode.isBlank()) {
-            return deleteAllByDocument(document);
-        }
-
-        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
-        if (materialOpt.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.MATERIAL_NotFound.getCode(),
-                    OperationCode.MATERIAL_NotFound.getDescription(),
-                    null,
-                    OperationCode.MATERIAL_NotFound.getHttpStatus());
-        }
-
-        List<Study_HoursModel> hours = study_hoursRepository.findByPersonAndMaterial(personOpt.get(), materialOpt.get());
-        if (hours.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.HOURS_StillRelated.getCode(),
-                    "Nenhuma hora encontrada para essa pessoa e material.",
-                    null,
-                    OperationCode.HOURS_StillRelated.getHttpStatus());
-        }
-
-        study_hoursRepository.deleteAll(hours);
-
-        return new BaseResponse(null,
-                OperationCode.SUCCESSFUL_Operation.getCode(),
-                "Horas deletadas com sucesso para o material informado.",
-                null,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
-    }
-
-    public BaseResponse deleteAllByDocument(String document) {
-        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
-        if (personOpt.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.PERSON_NotFound.getCode(),
-                    OperationCode.PERSON_NotFound.getDescription(),
-                    null,
-                    OperationCode.PERSON_NotFound.getHttpStatus());
-        }
-
-        List<Study_HoursModel> hours = study_hoursRepository.findByPerson(personOpt.get());
-        if (hours.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.HOURS_StillRelated.getCode(),
-                    "Nenhuma hora encontrada para essa pessoa.",
-                    null,
-                    OperationCode.HOURS_StillRelated.getHttpStatus());
-        }
-
-        study_hoursRepository.deleteAll(hours);
-
-        return new BaseResponse(null,
-                OperationCode.SUCCESSFUL_Operation.getCode(),
-                "Todas as horas dessa pessoa foram deletadas.",
-                null,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
-    }
-
-    public BaseResponse deleteSpecificHours(String document, String materialCode, Double hoursToDelete) {
-        if (hoursToDelete == null || hoursToDelete <= 0) {
+            logger.error("Falha: materialCode vazio");
             return new BaseResponse(null,
                     OperationCode.INVALID_RequestValue.getCode(),
-                    "A quantidade de horas a deletar deve ser maior que zero.",
+                    "MaterialCode não pode ser vazio.",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        if (hours == null || hours <= 0) {
+            logger.error("Falha: quantidade de horas inválida: {}", hours);
+            return new BaseResponse(null,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "A quantidade de horas deve ser maior que zero.",
                     null,
                     OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
+            logger.warn("Person não encontrada para document={}", document);
             return new BaseResponse(null,
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
@@ -153,6 +115,7 @@ public class Study_HoursService {
 
         Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
         if (materialOpt.isEmpty()) {
+            logger.warn("Material não encontrado para materialCode={}", materialCode);
             return new BaseResponse(null,
                     OperationCode.MATERIAL_NotFound.getCode(),
                     OperationCode.MATERIAL_NotFound.getDescription(),
@@ -160,62 +123,175 @@ public class Study_HoursService {
                     OperationCode.MATERIAL_NotFound.getHttpStatus());
         }
 
-        List<Study_HoursModel> registros = study_hoursRepository.findByPersonAndMaterial(personOpt.get(), materialOpt.get());
-        if (registros.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.HOURS_StillRelated.getCode(),
-                    "Nenhum registro encontrado para essa pessoa e material.",
-                    null,
-                    OperationCode.HOURS_StillRelated.getHttpStatus());
+        Optional<Study_HoursModel> existingOpt =
+                study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
+
+        Study_HoursModel studyhours;
+        if (existingOpt.isPresent()) {
+            studyhours = existingOpt.get();
+            studyhours.setHours(studyhours.getHours() + hours);
+            logger.info("Somando horas existentes. Novo total: {}", studyhours.getHours());
+        } else {
+            studyhours = new Study_HoursModel();
+            studyhours.setPerson(personOpt.get());
+            studyhours.setMaterial(materialOpt.get());
+            studyhours.setHours(hours);
+            logger.info("Criando novo registro de horas de estudo.");
         }
 
-        for (Study_HoursModel registro : registros) {
-            double horasAtuais = registro.getHours();
-            double novaQuantidade = horasAtuais - hoursToDelete;
+        Study_HoursModel saved = study_hoursRepository.save(studyhours);
+        logger.debug("Horas lançadas/somadas com sucesso para document={}, materialCode={}", document, materialCode);
 
-            if (novaQuantidade <= 0) {
-                study_hoursRepository.delete(registro);
-            } else {
-                registro.setHours(novaQuantidade);
-                study_hoursRepository.save(registro);
-            }
-        }
-
-        return new BaseResponse(null,
-                OperationCode.SUCCESSFUL_Operation.getCode(),
-                "Horas específicas removidas com sucesso.",
-                null,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
-    }
-
-    public BaseResponse update(Long id, Study_HoursModel dadosAtualizados) {
-        Optional<Study_HoursModel> opt = study_hoursRepository.findById(id);
-        if (opt.isEmpty()) {
-            return new BaseResponse(null,
-                    OperationCode.HOURS_StillRelated.getCode(),
-                    "Registro de estudo não encontrado.",
-                    null,
-                    OperationCode.HOURS_StillRelated.getHttpStatus());
-        }
-
-        Study_HoursModel entity = opt.get();
-        entity.setHours(dadosAtualizados.getHours());
-        entity.setDt_last_update(dadosAtualizados.getDt_last_update());
-        Study_HoursModel saved = study_hoursRepository.save(entity);
-
-        return new BaseResponse(null,
-                OperationCode.SUCCESSFUL_Operation.getCode(),
-                "Registro atualizado com sucesso.",
-                saved,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
-    }
-
-    public BaseResponse save(@Valid Study_HoursModel studyHoursModel) {
-        Study_HoursModel saved = study_hoursRepository.save(studyHoursModel);
         return new BaseResponse(null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
                 saved,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+    }
+
+    public BaseResponse delete(@Valid StudyHoursDeleteDTO dto) {
+        String document = dto.person().document();
+        String materialCode = dto.material() != null ? dto.material().materialCode() : null;
+        Double hours = dto.hours();
+
+        if ((materialCode == null || materialCode.isBlank()) && hours == null) {
+            return deleteAllByDocument(document);
+        }
+        if (hours == null) {
+            return deleteByDocumentAndCode(document, materialCode);
+        }
+        return deleteSpecificHours(document, materialCode, hours);
+    }
+
+    public BaseResponse deleteAllByDocument(String document) {
+        logger.info("Deletando todas as horas para document={}", document);
+
+        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
+        if (personOpt.isEmpty()) {
+            logger.warn("Nenhuma pessoa encontrada para document={}", document);
+            return new BaseResponse(null,
+                    OperationCode.PERSON_NotFound.getCode(),
+                    "Pessoa não encontrada",
+                    null,
+                    OperationCode.PERSON_NotFound.getHttpStatus());
+        }
+
+        List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
+        if (studyHours.isEmpty()) {
+            logger.warn("Nenhuma hora encontrada para document={}", document);
+            return new BaseResponse(null,
+                    OperationCode.HOURS_NotFound.getCode(),
+                    "Nenhuma hora encontrada para o documento informado.",
+                    null,
+                    OperationCode.HOURS_NotFound.getHttpStatus());
+        }
+
+        study_hoursRepository.deleteAll(studyHours);
+        logger.info("Horas deletadas com sucesso para document={}", document);
+
+        return new BaseResponse(null,
+                OperationCode.SUCCESSFUL_Operation.getCode(),
+                "Horas deletadas com sucesso",
+                null,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+    }
+
+    public BaseResponse deleteByDocumentAndCode(String document, String materialCode) {
+        logger.info("Deletando horas para document={} e materialCode={}", document, materialCode);
+
+        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
+        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
+
+        if (personOpt.isEmpty() || materialOpt.isEmpty()) {
+            logger.warn("Pessoa ou material não encontrados. document={}, materialCode={}", document, materialCode);
+            return new BaseResponse(null,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Pessoa ou material inválidos",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        Optional<Study_HoursModel> studyHours =
+                study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
+
+        if (studyHours.isEmpty()) {
+            logger.warn("Nenhuma hora encontrada para document={} e materialCode={}", document, materialCode);
+            return new BaseResponse(null,
+                    OperationCode.HOURS_NotFound.getCode(),
+                    "Nenhuma hora encontrada para os parâmetros informados.",
+                    null,
+                    OperationCode.HOURS_NotFound.getHttpStatus());
+        }
+
+        study_hoursRepository.delete(studyHours.get());
+        logger.info("Horas deletadas com sucesso para document={} e materialCode={}", document, materialCode);
+
+        return new BaseResponse(null,
+                OperationCode.SUCCESSFUL_Operation.getCode(),
+                "Horas deletadas com sucesso",
+                null,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+    }
+
+    public BaseResponse deleteSpecificHours(String document, String materialCode, Double hours) {
+        logger.info("Deletando horas específicas: document={}, materialCode={}, hours={}", document, materialCode, hours);
+
+        if (hours == null || hours <= 0) {
+            logger.error("Falha: quantidade de horas inválida para remoção: {}", hours);
+            return new BaseResponse(null,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "A quantidade de horas a remover deve ser maior que zero.",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        Optional<PersonModel> personOpt = personRepository.findByDocument(document);
+        Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
+
+        if (personOpt.isEmpty() || materialOpt.isEmpty()) {
+            logger.warn("Pessoa ou material não encontrados. document={}, materialCode={}", document, materialCode);
+            return new BaseResponse(null,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Pessoa ou material inválidos",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        Optional<Study_HoursModel> studyHours =
+                study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
+
+        if (studyHours.isEmpty()) {
+            logger.warn("Nenhuma hora encontrada para document={} e materialCode={}", document, materialCode);
+            return new BaseResponse(null,
+                    OperationCode.HOURS_NotFound.getCode(),
+                    "Nenhuma hora encontrada para os parâmetros informados.",
+                    null,
+                    OperationCode.HOURS_NotFound.getHttpStatus());
+        }
+
+        Study_HoursModel model = studyHours.get();
+        if (model.getHours() < hours) {
+            logger.error("Horas a remover ({}) maiores que as registradas ({})", hours, model.getHours());
+            return new BaseResponse(null,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Horas a remover maiores que as registradas",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        model.setHours(model.getHours() - hours);
+        if (model.getHours() == 0) {
+            study_hoursRepository.delete(model);
+            logger.info("Registro de horas removido completamente para document={}, materialCode={}", document, materialCode);
+        } else {
+            study_hoursRepository.save(model);
+            logger.info("Horas atualizadas: document={}, materialCode={}, novo total={}", document, materialCode, model.getHours());
+        }
+
+        return new BaseResponse(null,
+                OperationCode.SUCCESSFUL_Operation.getCode(),
+                "Horas removidas com sucesso",
+                model,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
 }
