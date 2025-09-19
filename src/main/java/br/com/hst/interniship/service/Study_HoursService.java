@@ -1,19 +1,26 @@
 package br.com.hst.interniship.service;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
+import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.Study_HoursModel;
 import br.com.hst.interniship.model.dto.StudyHoursDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
+import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
+import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +28,9 @@ import java.util.Optional;
 
 @Service
 public class Study_HoursService {
+
+    @Autowired
+    AuditoryProducer auditoryProducer;
 
     private static final Logger logger = LoggerFactory.getLogger(Study_HoursService.class);
 
@@ -58,8 +68,27 @@ public class Study_HoursService {
             List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
             logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
 
+            //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            AccessModel accessModel = (AccessModel) authentication.getPrincipal();
+
+            RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
+                    accessModel.getLogin(),
+                    dto.requestID(),
+                    dto,
+                    studyHours,
+                    LocalDateTime.now()
+            );
+
+            try {
+                auditoryProducer.sendAuditory(rabbitMQDTO);
+                logger.warn("Enviando mensagem de Get de Horas de Estudo para RabbitMQ com sucesso");
+            } catch (Exception ex) {
+                logger.warn("Falha ao enviar mensagem de Get de Horas de Estudo para RabbitMQ: {}", ex.getMessage());
+            }
+
             return new BaseResponse(
-                    null,
+                    dto.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     "Horas encontradas com sucesso",
                     studyHours,
@@ -152,6 +181,28 @@ public class Study_HoursService {
         }
 
         Study_HoursModel saved = study_hoursRepository.save(studyhours);
+
+
+        //Conexão com RABBITMQ
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        AccessModel accessModel = (AccessModel) authentication.getPrincipal();
+
+        RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
+                accessModel.getLogin(),
+                dto.requestID(),
+                studyhours,
+                dto,
+                LocalDateTime.now()
+        );
+
+        //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
+        try {
+            auditoryProducer.sendAuditory(rabbitMQDTO);
+            logger.warn("Enviando mensagem de Inserção de Horas de Estudo para RabbitMQ com sucesso");
+        } catch (Exception ex) {
+            logger.warn("Falha ao enviar mensagem de Inserção de Horas de Estudo para RabbitMQ: {}", ex.getMessage());
+        }
+
         logger.debug("Horas lançadas/somadas com sucesso para document={}, materialCode={}", document, materialCode);
 
         Map<String, Object> responseMap = new LinkedHashMap<>();
@@ -181,6 +232,26 @@ public class Study_HoursService {
         if (hours == null) {
             return deleteByDocumentAndCode(document, materialCode);
         }
+
+        //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        AccessModel accessModel = (AccessModel) authentication.getPrincipal();
+
+        RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
+                accessModel.getLogin(),
+                dto.requestID(),
+                dto,
+                deleteSpecificHours(document, materialCode, hours),
+                LocalDateTime.now()
+        );
+
+        try {
+            auditoryProducer.sendAuditory(rabbitMQDTO);
+            logger.warn("Enviando mensagem de Exclusão de Horas de Estudo para RabbitMQ com sucesso");
+        } catch (Exception ex) {
+            logger.warn("Falha ao enviar mensagem de Exclusão de Horas de Estudo para RabbitMQ: {}", ex.getMessage());
+        }
+
         return deleteSpecificHours(document, materialCode, hours);
     }
 
@@ -209,6 +280,7 @@ public class Study_HoursService {
 
         study_hoursRepository.deleteAll(studyHours);
         logger.info("Horas deletadas com sucesso para document={}", document);
+
 
         return new BaseResponse(null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),

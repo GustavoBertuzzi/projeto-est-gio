@@ -2,13 +2,19 @@ package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.dto.LoginResponseDTO;
+import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
+import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.AccessRepository;
 import br.com.hst.interniship.service.AccessTokenService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +27,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
@@ -29,12 +36,15 @@ public class AccessAuthController {
 
     @Autowired
     private AuthenticationManager authenticationManager;
-
     @Autowired
     private AccessRepository accessRepository;
-
     @Autowired
     private AccessTokenService accessTokenService;
+    @Autowired
+    AuditoryProducer auditoryProducer;
+
+    private static final Logger log = LoggerFactory.getLogger(AccessAuthController.class);
+
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthDTO data){
@@ -45,7 +55,7 @@ public class AccessAuthController {
             var auth = this.authenticationManager.authenticate(usernamePassword);
             var token = accessTokenService.generateToken((AccessModel) auth.getPrincipal());
 
-            System.out.println("-------------------ACCESSMODELLOGIN:" + usernamePassword );
+            log.warn("Requisição de Login feita com sucesso");
             return ResponseEntity.ok(new LoginResponseDTO(token));
         } catch (Exception exception) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -68,7 +78,9 @@ public class AccessAuthController {
                 .build();
 
         accessRepository.save(newAccessModel);
-        System.out.println("-------------------ACCESSMODEL:" + newAccessModel.toString());
+
+        log.warn("-------------------ACCESSMODEL: {}", newAccessModel.toString());
+        log.warn("Cadastro realizado com sucesso!");
         return ResponseEntity.ok(newAccessModel);
     }
 

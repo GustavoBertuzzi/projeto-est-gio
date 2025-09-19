@@ -149,6 +149,7 @@ public class PersonController {
         logger.info("[RequestID: {}] Deletando pessoa com documento: {}", requestID, request.person().document());
         try {
             personService.deletePerson(request.person().document());
+
             BaseResponse response = new BaseResponse(
                     requestID,
                     OperationCode.SUCCESSFUL_Operation.getCode(),

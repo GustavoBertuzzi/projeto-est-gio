@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
+import br.com.hst.interniship.controller.MaterialController;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
@@ -19,6 +20,9 @@ import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Null;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,15 +47,19 @@ public class MaterialService {
     @Autowired
     AuditoryProducer auditoryProducer;
 
+    private static final Logger log = LoggerFactory.getLogger(MaterialService.class);
+
+
 
     public BaseResponse save(MaterialRequestDTO materialRequestDTO) {
         //iNicia com um baseResponse base (assumindo que o material já existe)
-        if (personRepository.findByDocument(materialRequestDTO.person().document()).isEmpty()) {
+        PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document()).orElse(null);
+        if (person == null) {
             return new BaseResponse(
                     materialRequestDTO.requestId(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
-                    materialRequestDTO,
+                    materialRequestDTO.person().document(),
                     OperationCode.PERSON_NotFound.getHttpStatus()
             );
         }
@@ -93,13 +101,17 @@ public class MaterialService {
                 LocalDateTime.now()
         );
 
-        auditoryProducer.sendAuditory(rabbitMQDTO);
+        try {
+            auditoryProducer.sendAuditory(rabbitMQDTO);
+            log.warn("Enviando mensagem com sucesso de Inserção de Material para RabbitMQ");
+        } catch (Exception ex) {
+            log.warn("Falha ao enviar mensagem de Inserção de Material para RabbitMQ: {}", ex.getMessage());
+        }
 
 
         return new BaseResponse(materialRequestDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(), saved, OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
-
 
 
     public List<MaterialModel> findByDocument(String document) {
@@ -162,7 +174,12 @@ public class MaterialService {
                     LocalDateTime.now()
             );
 
-            auditoryProducer.sendAuditory(rabbitMQDTO);
+            try {
+                auditoryProducer.sendAuditory(rabbitMQDTO);
+                log.warn("Enviando mensagem com sucesso de Exclusão de Material (via Document) para RabbitMQ");
+            } catch (Exception ex) {
+                log.warn("Falha ao enviar mensagem de Exclusão de Material (via Document) para RabbitMQ: {}", ex.getMessage());
+            }
 
             return new BaseResponse(
                     deleteDTO.requestId(),
@@ -200,7 +217,12 @@ public class MaterialService {
                     LocalDateTime.now()
             );
 
-            auditoryProducer.sendAuditory(rabbitMQDTO);
+            try {
+                auditoryProducer.sendAuditory(rabbitMQDTO);
+                log.warn("Enviando mensagem com sucesso de Exclusão de Material (via Document + MaterialCode) para RabbitMQ");
+            } catch (Exception ex) {
+                log.warn("Falha ao enviar mensagem de Exclusão de Material (via Document + MaterialCode) para RabbitMQ: {}", ex.getMessage());
+            }
 
             return new BaseResponse(
                     deleteDTO.requestId(),
@@ -267,7 +289,12 @@ public class MaterialService {
                 LocalDateTime.now()
         );
 
-        auditoryProducer.sendAuditory(rabbitMQDTO);
+        try {
+            auditoryProducer.sendAuditory(rabbitMQDTO);
+            log.warn("Enviando mensagem com sucesso de Atualização de Material para RabbitMQ");
+        } catch (Exception ex) {
+            log.warn("Falha ao enviar mensagem de Atualização de Material para RabbitMQ: {}", ex.getMessage());
+        }
 
         return new BaseResponse(
                 materialDTOUpdated.requestId(),

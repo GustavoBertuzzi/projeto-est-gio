@@ -4,10 +4,7 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialGetResponse;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
+import br.com.hst.interniship.model.dto.materialDTO.*;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
@@ -67,21 +64,21 @@ public class MaterialController {
             @ApiResponse(responseCode = "409", description = "Conflito. O Material inserido já existe no sistema"),
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
     })
-    public ResponseEntity<BaseResponse> insert(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
+    public ResponseEntity<BaseResponse> insertMaterial(@RequestBody @Valid MaterialRequestDTO materialRequestDTO) {
         log.info("Requisição de Inserção de Material");
 
         try {
             BaseResponse savedMaterialDTO = materialService.save(materialRequestDTO);
             savedMaterialDTO.setRequestId(materialRequestDTO.requestId());
 
-            return ResponseEntity.ok().body(savedMaterialDTO);
+            return ResponseEntity.status(savedMaterialDTO.getHttpStatus()).body(savedMaterialDTO);
 
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
                     materialRequestDTO.requestId(),
                     responseStatusException.getStatusCode().toString(),
                     responseStatusException.getReason() + ": Erro ao processar MATERIAL INSERT",
-                    null,
+                    materialRequestDTO,
                     HttpStatus.valueOf(responseStatusException.getStatusCode().value())
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
@@ -92,10 +89,15 @@ public class MaterialController {
                     materialRequestDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
-                    null,
+                    materialRequestDTO,
                     OperationCode.INTERNAL_ServerError.getHttpStatus()
             ));
         }
+    }
+
+    public ResponseEntity<?> validateMaterialCode(@Valid @RequestBody String doc) {
+        // se chegar aqui, passou pela validação
+        return ResponseEntity.ok("ok");
     }
 
 
@@ -110,7 +112,7 @@ public class MaterialController {
             @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para realizar consultas."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta.")
     })
-    public ResponseEntity<BaseResponse> get(@RequestBody @Valid MaterialRequestDTO getDTO) {
+    public ResponseEntity<BaseResponse> getMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialRequestDTO getDTO) {
         log.info("Requisição GET de Materiais");
         boolean hasDocument = false;
         boolean hasMaterialCode = false;
@@ -131,23 +133,30 @@ public class MaterialController {
             List<MaterialModel> materials;
 
             if (!(hasDocument) && !(hasMaterialCode)) {
+                // nenhum dos dois informado
                 materials = materialService.findAll();
 
             } else if ((hasDocument) && !(hasMaterialCode)){
+                // só documento
                 materials = materialService.findByDocument(getDTO.person().document());
 
             } else if (hasDocument) {
-                materials = materialService.findByDocumentAndMaterialCode(getDTO.person().document(), getDTO.material().materialCode());
+                // documento + materialCode
+                materials = materialService.findByDocumentAndMaterialCode(
+                        getDTO.person().document(),
+                        getDTO.material().materialCode());
 
             } else {
+                // caiu aqui = materialCode informado mas sem document
                 return ResponseEntity.badRequest().body(new BaseResponse(
                         getDTO.requestId(),
                         OperationCode.INVALID_RequestValue.getCode(),
-                        OperationCode.INVALID_RequestValue.getDescription(),
+                        "Não é permitido informar materialCode sem informar document",
                         getDTO,
                         OperationCode.INVALID_RequestValue.getHttpStatus()
                 ));
             }
+
 
             if (materials.isEmpty()) {
                 return ResponseEntity.ok(new BaseResponse(
@@ -201,7 +210,7 @@ public class MaterialController {
             @ApiResponse(responseCode = "404", description = "Material não encontrado para o código informado."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a atualização.")
     })
-    public ResponseEntity<BaseResponse> update(@RequestBody @Valid MaterialRequestDTO materialDTO) {
+    public ResponseEntity<BaseResponse> updateMaterialByMaterialCode(@RequestBody @Valid MaterialRequestDTO materialDTO) {
         log.info("Requisição UPDATE de Material para documento {}", materialDTO.person().document());
         try {
             BaseResponse response = materialService.update(materialDTO.person().document(), materialDTO);
@@ -238,7 +247,7 @@ public class MaterialController {
             @ApiResponse(responseCode = "404", description = "Material não encontrado pelo código informado."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a exclusão do Material.")
     })
-    public ResponseEntity<BaseResponse> delete(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
+    public ResponseEntity<BaseResponse> deleteMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
         log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 
         try {

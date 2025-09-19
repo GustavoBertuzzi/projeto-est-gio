@@ -1,6 +1,7 @@
 package br.com.hst.interniship.model.dto.materialDTO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -12,14 +13,14 @@ public record MaterialGetResponse(
         @Schema(description = "Requisição de ID presente nas requisições de material", example = "Java-010 ou null")
         @NotBlank(message = "requestId não pode ser vazio")
         @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Valid
         String requestId,
 
-        @Size(max = 20, message = "Documento deve ter no máximo 20 caracteres")
-        @Schema(description = "Documento único de uma pessoa em no máximo 10 caracteres", example = "1020304050")
-        String document,
+        @Schema(description = "Instância de uma pessoa")
+        @Valid
+        DocumentDTO person,
 
-        @Size(max = 3, message = "Código do Material deve ter no máximo 3 caracteres")
-        @Schema(description = "Código do Material em 3 caracteres", example = "LUA")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$")
-        String materialCode
+        @Schema(description = "Instância de variáveis obrigatórias de um material", example = "materialCode")
+        @Valid
+        MaterialInnerDTO material
 ) {}
