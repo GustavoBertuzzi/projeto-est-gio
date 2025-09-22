@@ -52,7 +52,7 @@ public class PersonService {
                 accessModel.getLogin(),
                 request.requestID(),
                 request,
-                person,
+                accessModel,
                 LocalDateTime.now()
         );
 
@@ -81,7 +81,7 @@ public class PersonService {
                 accessModel.getLogin(),
                 request.requestID(),
                 request,
-                person,
+                accessModel,
                 LocalDateTime.now()
         );
 

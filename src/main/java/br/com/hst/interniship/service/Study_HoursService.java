@@ -214,7 +214,7 @@ public class Study_HoursService {
                 null,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
-                responseMap,
+                null,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus()
         );
     }

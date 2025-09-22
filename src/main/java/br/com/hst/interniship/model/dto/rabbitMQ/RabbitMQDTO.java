@@ -21,7 +21,6 @@ public record RabbitMQDTO (
         Object request,
 
         @Schema(description = "Requisição de Response presente nas requisições de RabbitMQ")
-        @NotNull(message = "ResponseBody em RabbitMQDTO não pode ser vazio/nulo")
         Object response,
 
         @Schema(description = "Requisição de Data presente nas requisições de RabbitMQ", example = "09-12-2025")

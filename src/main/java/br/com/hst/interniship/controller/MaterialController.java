@@ -68,10 +68,10 @@ public class MaterialController {
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
                     materialRequestDTO.requestId(),
-                    responseStatusException.getStatusCode().toString(),
-                    responseStatusException.getReason() + ": Erro ao processar MATERIAL INSERT",
-                    materialRequestDTO,
-                    HttpStatus.valueOf(responseStatusException.getStatusCode().value())
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription() + ": Erro ao processar MATERIAL INSERT",
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
@@ -79,10 +79,10 @@ public class MaterialController {
             log.error("Erro inesperado ao inserir material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialRequestDTO.requestId(),
-                    OperationCode.INTERNAL_ServerError.getCode(),
-                    OperationCode.INTERNAL_ServerError.getDescription(),
-                    materialRequestDTO,
-                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+                    OperationCode.ARGUMENT_Null.getCode(),
+                    OperationCode.ARGUMENT_Null.getDescription(),
+                    null,
+                    OperationCode.ARGUMENT_Null.getHttpStatus()
             ));
         }
     }
@@ -168,7 +168,8 @@ public class MaterialController {
                     getDTO.requestId(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     responseStatusException.getReason(),
-                    null, OperationCode.INTERNAL_ServerError.getHttpStatus()));
+                    null,
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()));
 
         } catch (Exception exception) {
             log.error("Catch -> Exception em Material Controller / Get: ", exception);
@@ -211,13 +212,13 @@ public class MaterialController {
                     HttpStatus.valueOf(responseStatusException.getStatusCode().value())
             ));
         } catch (Exception exception) {
-            log.error("Erro ao atualizar material para documento {}", materialDTO.person().document(), exception);
+            log.error("Erro inesperado ao atualizar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialDTO.requestId(),
-                    OperationCode.INTERNAL_ServerError.getCode(),
-                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    OperationCode.ARGUMENT_Null.getCode(),
+                    OperationCode.ARGUMENT_Null.getDescription(),
                     null,
-                    HttpStatus.INTERNAL_SERVER_ERROR
+                    OperationCode.ARGUMENT_Null.getHttpStatus()
             ));
         }
     }
@@ -243,21 +244,21 @@ public class MaterialController {
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
                     deleteDTO.requestId(),
-                    responseStatusException.getStatusCode().toString(),
-                    responseStatusException.getReason() + ": Erro ao processar MATERIAL DELETE",
+                    OperationCode.INTERNAL_ServerError.getCode(),
+                    OperationCode.INTERNAL_ServerError.getDescription() + ": Erro ao processar MATERIAL DELETE",
                     null,
-                    HttpStatus.valueOf(responseStatusException.getStatusCode().value())
+                    OperationCode.INTERNAL_ServerError.getHttpStatus()
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
         } catch (Exception exception) {
-            log.error("Erro ao deletar material para documento {}", deleteDTO.person().document(), exception);
+            log.error("Erro inesperado ao deletar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     deleteDTO.requestId(),
-                    OperationCode.INTERNAL_ServerError.getCode(),
-                    OperationCode.INTERNAL_ServerError.getDescription(),
+                    OperationCode.ARGUMENT_Null.getCode(),
+                    OperationCode.ARGUMENT_Null.getDescription(),
                     null,
-                    OperationCode.INTERNAL_ServerError.getHttpStatus()
+                    OperationCode.ARGUMENT_Null.getHttpStatus()
             ));
         }
     }
