@@ -2,38 +2,26 @@ package br.com.hst.interniship.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
 import br.com.hst.interniship.OperationCode.OperationCode;
-import br.com.hst.interniship.controller.MaterialController;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Null;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.repository.MaterialRepository;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialService {

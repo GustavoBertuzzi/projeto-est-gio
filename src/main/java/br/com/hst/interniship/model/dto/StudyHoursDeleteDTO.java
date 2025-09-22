@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public record StudyHoursDeleteDTO(
 
@@ -21,6 +21,9 @@ public record StudyHoursDeleteDTO(
         StudyHoursMaterialCodeDeleteDTO material,
 
         @Schema(description = "ID único da requisição", example = "REQ-001")
+        @NotBlank(message = "requestId não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Valid
         String requestID,
 
         @Min(value = 1, message = "A quantidade de horas deve ser maior que zero")

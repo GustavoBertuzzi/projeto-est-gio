@@ -4,14 +4,14 @@ import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record StudyHoursDTO(
 
         @Schema(description = "ID único da requisição", example = "REQ-001")
+        @NotBlank(message = "requestId não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Valid
         String requestID,
 
         @NotNull(message = "Person é obrigatório")

@@ -62,18 +62,13 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        // Rotas públicas
                         .requestMatchers(HttpMethod.POST, "/access/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/access/login").permitAll()
-
-                        // 🔓 Liberar Swagger e OpenAPI
                         .requestMatchers(
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-
-                        // Qualquer outra rota precisa de autenticação
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

@@ -9,34 +9,24 @@ import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.security.SecurityConfig;
+import br.com.hst.interniship.service.AccessTokenService;
 import br.com.hst.interniship.service.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.persistence.Access;
 import jakarta.validation.Valid;
-
-import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+
 
 @RestController
 @RequestMapping("/material")
@@ -52,6 +42,8 @@ public class MaterialController {
     MaterialService materialService;
     @Autowired
     AuditoryProducer auditoryProducer;
+    @Autowired
+    AccessTokenService accessTokenService;
 
     //Salvar Material estudado (/material/insert)
     @PostMapping("/insert")
@@ -94,12 +86,6 @@ public class MaterialController {
             ));
         }
     }
-
-    public ResponseEntity<?> validateMaterialCode(@Valid @RequestBody String doc) {
-        // se chegar aqui, passou pela validação
-        return ResponseEntity.ok("ok");
-    }
-
 
     //Trazer Material estudado (/material/get)
     @GetMapping("/get")

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 @Repository
 public interface AccessRepository extends JpaRepository<AccessModel, Long> {
+    // Encontra um usuario registradop pelo Login
     Optional<AccessModel> findByLogin(String login);
 
 }

@@ -4,11 +4,13 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.exception.ResourceNotFoundException;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.personDTO.*;
+import br.com.hst.interniship.service.AccessTokenService;
 import br.com.hst.interniship.service.BaseResponse;
 import br.com.hst.interniship.service.PersonService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +21,9 @@ public class PersonController {
     private static final Logger logger = LoggerFactory.getLogger(PersonController.class);
     private final PersonService personService;
 
+    @Autowired
+    AccessTokenService accessTokenService;
+
     public PersonController(PersonService personService) {
         this.personService = personService;
     }
@@ -27,6 +32,7 @@ public class PersonController {
     public ResponseEntity<BaseResponse> insertPerson(@RequestBody @Valid PersonRequestDTO request) {
         String requestID = request.requestID();
         logger.info("[RequestID: {}] Inserindo pessoa: {}", requestID, request.person());
+
         try {
             personService.addPerson(request);
             BaseResponse response = new BaseResponse(
@@ -41,7 +47,7 @@ public class PersonController {
             BaseResponse response = new BaseResponse(
                     requestID,
                     OperationCode.PERSON_AlreadyExists.getCode(),
-                    e.getMessage(),
+                    OperationCode.PERSON_AlreadyExists.getDescription(),
                     null,
                     OperationCode.PERSON_AlreadyExists.getHttpStatus()
             );

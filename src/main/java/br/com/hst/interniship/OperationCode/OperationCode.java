@@ -1,6 +1,5 @@
 package br.com.hst.interniship.OperationCode;
 
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 public enum OperationCode {

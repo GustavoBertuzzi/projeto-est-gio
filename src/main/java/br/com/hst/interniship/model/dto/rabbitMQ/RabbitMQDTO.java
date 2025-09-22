@@ -1,6 +1,5 @@
 package br.com.hst.interniship.model.dto.rabbitMQ;
 
-import br.com.hst.interniship.service.BaseResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

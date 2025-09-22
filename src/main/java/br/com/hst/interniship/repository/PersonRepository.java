@@ -8,7 +8,9 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<PersonModel, Long> {
     Optional<PersonModel> findByDocument(String document);
+
     Optional<PersonModel> findByName(String name);
+
     boolean existsByDocument(String document);
 
 }

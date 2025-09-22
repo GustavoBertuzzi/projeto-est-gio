@@ -7,11 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.repository.PersonRepository;
-
-import java.util.Optional;
 
 @Service
 @Primary
@@ -25,7 +21,6 @@ public class AuthService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         return loadUserByLogin(username);
-        //uso obrigatório por parte do UserDetails, por isso não **apagar**
     }
 
     public UserDetails loadUserByLogin(String login) {

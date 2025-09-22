@@ -4,7 +4,6 @@ import br.com.hst.interniship.model.dto.StudyHoursDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
 import br.com.hst.interniship.service.Study_HoursService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
