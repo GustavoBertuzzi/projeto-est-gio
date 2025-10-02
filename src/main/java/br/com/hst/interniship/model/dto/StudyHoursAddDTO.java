@@ -2,15 +2,15 @@ package br.com.hst.interniship.model.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record StudyHoursAddDTO(
 
         @Size(max = 32, message = "requestID deve ter no máximo 32 caracteres")
         @Schema(description = "ID único da requisição", example = "REQ-001")
+        @NotBlank(message = "requestId não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Valid
         String requestID,
 
         @NotNull(message = "Person é obrigatório")

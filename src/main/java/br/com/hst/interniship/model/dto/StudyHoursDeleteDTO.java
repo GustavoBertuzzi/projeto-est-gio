@@ -19,6 +19,9 @@ public record StudyHoursDeleteDTO(
 
         @Size(max = 32, message = "requestID deve ter no máximo 32 caracteres")
         @Schema(description = "ID único da requisição", example = "REQ-001")
+        @NotBlank(message = "requestId não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Valid
         String requestID,
 
         @Min(value = 1, message = "A quantidade de horas a serem removidas deve ser maior que zero")

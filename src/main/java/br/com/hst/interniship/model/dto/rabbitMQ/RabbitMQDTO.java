@@ -1,6 +1,5 @@
 package br.com.hst.interniship.model.dto.rabbitMQ;
 
-import br.com.hst.interniship.service.BaseResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,7 +21,6 @@ public record RabbitMQDTO (
         Object request,
 
         @Schema(description = "Requisição de Response presente nas requisições de RabbitMQ")
-        @NotNull(message = "ResponseBody em RabbitMQDTO não pode ser vazio/nulo")
         Object response,
 
         @Schema(description = "Requisição de Data presente nas requisições de RabbitMQ", example = "09-12-2025")

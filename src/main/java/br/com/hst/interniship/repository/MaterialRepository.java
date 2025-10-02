@@ -12,10 +12,8 @@ import java.util.Optional;
 @Repository
 public interface MaterialRepository extends JpaRepository<MaterialModel, Long> {
 
-    // Retorna todos os materiais de uma pessoa pelo ID da pessoa
     List<MaterialModel> findByIdPerson(Long idPerson);
 
-    // Retorna um material pelo código
     Optional<MaterialModel> findByMaterialCode(String materialCode);
 
     // Verifica se existe material com esse código para a pessoa

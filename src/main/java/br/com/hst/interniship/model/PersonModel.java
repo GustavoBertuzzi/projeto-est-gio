@@ -42,9 +42,7 @@ public class PersonModel {
     @Column(name="date_person")
     private LocalDateTime dt_last_update;
 
-    public PersonModel() {
-        // construtor vazio obrigatório para JPA
-    }
+    public PersonModel() {}
 
     public PersonModel(String name, String document, Integer age, String ocupation) {
         this.name = name;

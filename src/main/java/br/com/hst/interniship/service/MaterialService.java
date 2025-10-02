@@ -2,38 +2,26 @@ package br.com.hst.interniship.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
 import br.com.hst.interniship.OperationCode.OperationCode;
-import br.com.hst.interniship.controller.MaterialController;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
-import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Null;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.repository.MaterialRepository;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MaterialService {
@@ -59,7 +47,7 @@ public class MaterialService {
                     materialRequestDTO.requestId(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
-                    materialRequestDTO.person().document(),
+                    null,
                     OperationCode.PERSON_NotFound.getHttpStatus()
             );
         }
@@ -72,7 +60,7 @@ public class MaterialService {
                     materialRequestDTO.requestId(),
                     OperationCode.MATERIAL_StillRelated.getCode(),
                     OperationCode.MATERIAL_StillRelated.getDescription(),
-                    materialRequestDTO,
+                    null,
                     OperationCode.MATERIAL_AlreadyExists.getHttpStatus()
             );
         }
@@ -97,7 +85,7 @@ public class MaterialService {
                 accessModel.getLogin(),
                 materialRequestDTO.requestId(),
                 materialDTO,
-                materialRequestDTO,
+                saved,
                 LocalDateTime.now()
         );
 
@@ -110,7 +98,7 @@ public class MaterialService {
 
 
         return new BaseResponse(materialRequestDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(),
-                OperationCode.SUCCESSFUL_Operation.getDescription(), saved, OperationCode.SUCCESSFUL_Operation.getHttpStatus());
+                OperationCode.SUCCESSFUL_Operation.getDescription(), null, OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
 
 
@@ -243,15 +231,17 @@ public class MaterialService {
                     materialDTOUpdated.requestId(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
-                    materialDTOUpdated,
+                    null,
                     OperationCode.PERSON_NotFound.getHttpStatus()
             );
         }
 
         BaseResponse baseResponse = new BaseResponse(
                 materialDTOUpdated.requestId(),
-                OperationCode.MATERIAL_NotFound.getCode(), OperationCode.MATERIAL_NotFound.getDescription(),
-                materialDTOUpdated, OperationCode.MATERIAL_NotFound.getHttpStatus()
+                OperationCode.MATERIAL_NotFound.getCode(),
+                OperationCode.MATERIAL_NotFound.getDescription(),
+                null,
+                OperationCode.MATERIAL_NotFound.getHttpStatus()
         );
 
         Long idPerson = personRepository.findByDocument(document).orElseThrow().getIdPerson();
@@ -267,7 +257,7 @@ public class MaterialService {
                     materialDTOUpdated.requestId(),
                     OperationCode.MATERIAL_AlreadyExists.getCode(),
                     OperationCode.MATERIAL_AlreadyExists.getDescription(),
-                    materialDTOUpdated,
+                    null,
                     OperationCode.MATERIAL_AlreadyExists.getHttpStatus()
             );
         }
@@ -285,7 +275,7 @@ public class MaterialService {
                 accessModel.getLogin(),
                 materialDTOUpdated.requestId(),
                 updatedMaterialModel,
-                materialDTOUpdated,
+                updatedMaterialModel,
                 LocalDateTime.now()
         );
 
@@ -300,7 +290,7 @@ public class MaterialService {
                 materialDTOUpdated.requestId(),
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
-                updatedMaterialModel,
+                null,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus()
         );
     }
