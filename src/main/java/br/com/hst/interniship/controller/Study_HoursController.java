@@ -1,10 +1,10 @@
 package br.com.hst.interniship.controller;
 
-import br.com.hst.interniship.model.dto.StudyHoursDTO;
+import br.com.hst.interniship.model.dto.StudyHoursAddDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
+import br.com.hst.interniship.model.dto.StudyHoursGetDTO;
 import br.com.hst.interniship.service.Study_HoursService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
@@ -30,8 +30,8 @@ public class Study_HoursController {
             @ApiResponse(responseCode = "403", description = "Acesso negado"),
             @ApiResponse(responseCode = "500", description = "Erro interno no servidor")
     })
-    public ResponseEntity<?> launch(@RequestBody @Valid StudyHoursDTO studyHoursDTO) {
-        var response = study_HoursService.addHours(studyHoursDTO);
+    public ResponseEntity<?> launch(@RequestBody @Valid StudyHoursAddDTO studyHoursAddDTO) {
+        var response = study_HoursService.addHours(studyHoursAddDTO);
         return ResponseEntity.status(response.getHttpStatus()).body(response);
     }
 
@@ -60,8 +60,8 @@ public class Study_HoursController {
             @ApiResponse(responseCode = "403", description = "Permissão negada"),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta")
     })
-    public ResponseEntity<?> get(@RequestBody @Valid StudyHoursDTO studyHoursDTO) {
-        var result = study_HoursService.findStudyHours(studyHoursDTO);
+    public ResponseEntity<?> get(@RequestBody @Valid StudyHoursGetDTO studyHoursGetDTO) {
+        var result = study_HoursService.findStudyHours(studyHoursGetDTO);
         return ResponseEntity.ok(result);
     }
 }

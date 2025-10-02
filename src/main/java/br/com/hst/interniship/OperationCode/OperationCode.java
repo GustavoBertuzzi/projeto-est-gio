@@ -20,7 +20,8 @@ public enum OperationCode {
     HOURS_StillRelated("50", "There are still hours related to this material/person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),
-    INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR);
+    INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR),
+    HOURS_MAX_RANGE("98", "the maximum number of hours has been added", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String description;

@@ -5,8 +5,9 @@ import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.Study_HoursModel;
-import br.com.hst.interniship.model.dto.StudyHoursDTO;
+import br.com.hst.interniship.model.dto.StudyHoursAddDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
+import br.com.hst.interniship.model.dto.StudyHoursGetDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.MaterialRepository;
@@ -46,9 +47,8 @@ public class Study_HoursService {
         this.personRepository = personRepository;
     }
 
-    public BaseResponse findStudyHours(@Valid StudyHoursDTO dto) {
+    public BaseResponse findStudyHours(@Valid StudyHoursGetDTO dto) {
 
-        // Caso seja passado um documento
         if (dto.person() != null && dto.person().document() != null) {
             String document = dto.person().document();
             logger.info("Buscando horas de estudo para document={}", document);
@@ -66,9 +66,19 @@ public class Study_HoursService {
             }
 
             List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
+
+            if (studyHours.isEmpty()){
+                return new BaseResponse(
+                        null,
+                        OperationCode.HOURS_NotFound.getCode(),
+                        OperationCode.HOURS_NotFound.getDescription(),
+                        null,
+                        OperationCode.HOURS_NotFound.getHttpStatus()
+                );
+            }
+
             logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
 
-            //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             AccessModel accessModel = (AccessModel) authentication.getPrincipal();
 
@@ -96,7 +106,6 @@ public class Study_HoursService {
             );
         }
 
-        // Caso não tenha documento, busca todos
         logger.info("Buscando todas as horas de estudo...");
         List<Study_HoursModel> result = study_hoursRepository.findAll();
         logger.debug("Consulta concluída: {} registros encontrados.", result.size());
@@ -110,7 +119,7 @@ public class Study_HoursService {
         );
     }
 
-    public BaseResponse addHours(@Valid StudyHoursDTO dto) {
+    public BaseResponse addHours(@Valid StudyHoursAddDTO dto) {
         String document = dto.person().document();
         String materialCode = dto.material().materialCode();
         Double hours = dto.hours();
@@ -168,7 +177,19 @@ public class Study_HoursService {
                 study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
 
         Study_HoursModel studyhours;
+
         if (existingOpt.isPresent()) {
+            Double existingHours = existingOpt.get().getHours();
+
+            if (existingHours > 9999){
+                logger.warn("Quantidade máxima de horas foi atingida: {}", existingHours);
+                return new BaseResponse(null,
+                        OperationCode.HOURS_MAX_RANGE.getCode(),
+                        OperationCode.HOURS_MAX_RANGE.getDescription(),
+                        null,
+                        OperationCode.HOURS_MAX_RANGE.getHttpStatus());
+            }
+
             studyhours = existingOpt.get();
             studyhours.setHours(studyhours.getHours() + hours);
             logger.info("Somando horas existentes. Novo total: {}", studyhours.getHours());
@@ -183,7 +204,6 @@ public class Study_HoursService {
         Study_HoursModel saved = study_hoursRepository.save(studyhours);
 
 
-        //Conexão com RABBITMQ
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         AccessModel accessModel = (AccessModel) authentication.getPrincipal();
 
@@ -195,7 +215,6 @@ public class Study_HoursService {
                 LocalDateTime.now()
         );
 
-        //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
         try {
             auditoryProducer.sendAuditory(rabbitMQDTO);
             logger.warn("Enviando mensagem de Inserção de Horas de Estudo para RabbitMQ com sucesso");
@@ -233,7 +252,6 @@ public class Study_HoursService {
             return deleteByDocumentAndCode(document, materialCode);
         }
 
-        //Tenta enviar a mensagem para RabbitMQ, se falhar, ele ainda lança horas com sucesso, apenas avisa no terminal
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         AccessModel accessModel = (AccessModel) authentication.getPrincipal();
 
