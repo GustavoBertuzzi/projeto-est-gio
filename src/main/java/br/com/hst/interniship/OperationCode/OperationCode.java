@@ -12,7 +12,7 @@ public enum OperationCode {
     INVALID_RequestValue("20", "Invalid Request Value", HttpStatus.UNAUTHORIZED),
     PERSON_AlreadyExists("31", "Person already at database", HttpStatus.BAD_REQUEST),
     PERSON_NotFound("32", "Person not found at database", HttpStatus.BAD_REQUEST),
-    ARGUMENT_Null("33", "Field cannot be null", HttpStatus.BAD_REQUEST),
+    ARGUMENT_NullOrEmpty("33", "Field cannot be null or empty", HttpStatus.BAD_REQUEST),
     MATERIAL_AlreadyExists("41", "Material already related to this Person", HttpStatus.UNAUTHORIZED),
     MATERIAL_NotFound("42", "Material not found at database", HttpStatus.NOT_FOUND),
     MATERIAL_StillRelated("43", "There are still materials related to this person, " +

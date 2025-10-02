@@ -11,5 +11,4 @@ public record DocumentDTO(
         @Schema(description = "Documento único de uma pessoa em no máximo 10 caracteres", example = "1020304050")
         @Valid
         String document
-
 ) {}

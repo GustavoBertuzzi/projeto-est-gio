@@ -9,6 +9,7 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
+import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
@@ -126,7 +127,7 @@ public class MaterialService {
     }
 
 
-    public BaseResponse deleteMaterial(MaterialRequestDTO deleteDTO) {
+    public BaseResponse deleteMaterial(MaterialDeleteDTO deleteDTO) {
 
         //Verifica a validade do docmunto
         PersonModel personModel = personRepository.findByDocument(deleteDTO.person().document()).orElse(null);
@@ -141,7 +142,7 @@ public class MaterialService {
         }
 
         // Exclusão via DOCUMENT
-        if (deleteDTO.material().materialCode() == null || deleteDTO.material().materialCode().isBlank()) {
+        if (deleteDTO.materialCode() == null || deleteDTO.materialCode().materialCode().isBlank()) {
 
             List<MaterialModel> materiais = materialRepository.findByIdPerson(personModel.getIdPerson());
 
@@ -178,7 +179,7 @@ public class MaterialService {
             );
         } else {
             //EXCLUSÃO VIA DOCUMENT & MATERIALCODE
-            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), deleteDTO.material().materialCode()).orElse(null);
+            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), deleteDTO.materialCode().materialCode()).orElse(null);
             if (material == null) {
                 return new BaseResponse(
                         deleteDTO.requestId(),

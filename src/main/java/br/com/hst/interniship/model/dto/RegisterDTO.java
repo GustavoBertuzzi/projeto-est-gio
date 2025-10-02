@@ -24,6 +24,7 @@ public record RegisterDTO(
 
         @Column(nullable = false)
         @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+        @NotBlank(message = "Senha é obrigatória")
         @Schema(description = "Senha relacionada ao Login para autenticação")
         String password
 

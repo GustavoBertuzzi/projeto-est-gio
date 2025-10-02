@@ -1,11 +1,9 @@
 package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
-import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
-import br.com.hst.interniship.model.PersonModel;
+import br.com.hst.interniship.model.dto.RegisterDTO;
 import br.com.hst.interniship.model.dto.materialDTO.*;
-import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.security.SecurityConfig;
@@ -16,16 +14,19 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -75,15 +76,6 @@ public class MaterialController {
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
-        } catch (Exception exception) {
-            log.error("Erro inesperado ao inserir material: {}", exception.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    materialRequestDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
-                    null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
-            ));
         }
     }
 
@@ -215,10 +207,10 @@ public class MaterialController {
             log.error("Erro inesperado ao atualizar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             ));
         }
     }
@@ -234,7 +226,7 @@ public class MaterialController {
             @ApiResponse(responseCode = "404", description = "Material não encontrado pelo código informado."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a exclusão do Material.")
     })
-    public ResponseEntity<BaseResponse> deleteMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
+    public ResponseEntity<BaseResponse> deleteMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialDeleteDTO deleteDTO) {
         log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 
         try {
@@ -255,12 +247,61 @@ public class MaterialController {
             log.error("Erro inesperado ao deletar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     deleteDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             ));
         }
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
+        String idRequest = null;
+        if (ex.getBindingResult().getTarget() instanceof MaterialRequestDTO materialRequestDTO) {
+            idRequest = materialRequestDTO.requestId();
+        }
+
+        String errorMessage = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+
+        if (errorMessage.isEmpty()) {
+            errorMessage ="Erro de validação no modelo";
+        }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new BaseResponse(
+                        idRequest,
+                        OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                        errorMessage,
+                        null,
+                        OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+                ));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<BaseResponse> handleConstraintViolation(ConstraintViolationException ex) {
+
+        String errorMessage = ex.getConstraintViolations()
+                .stream()
+                .map(cv -> cv.getMessage())
+                .collect(Collectors.joining("; "));
+
+        if (errorMessage.isEmpty()) {
+            errorMessage ="Erro de validação no modelo";
+        }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new BaseResponse(
+                        null, // aqui pode ser requestId se você conseguir recuperar do contexto
+                        OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                        errorMessage,
+                        null,
+                        OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+                ));
     }
 
 
