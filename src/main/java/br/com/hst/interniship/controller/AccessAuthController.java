@@ -50,7 +50,6 @@ public class AccessAuthController {
 
     @PostMapping("/login")
     public BaseResponse login(@RequestBody @Valid AuthDTO data){
-        System.out.println("--------------------------- nome: " + data.login() + " --------------------------");
         try {
             String rawPassword = data.login() + data.password();
             var usernamePassword = new UsernamePasswordAuthenticationToken(data.login(), rawPassword);

@@ -24,7 +24,6 @@ public class PersonController {
 
     @GetMapping("/get")
     public ResponseEntity<Map<String, Object>> getPerson(@RequestBody PersonRequestDTO request) {
-        // Aqui usamos o requestID enviado no JSON
         String requestID = request.requestID();
         String document = request.person().document();
         return personService.getPerson(requestID, document);
@@ -32,7 +31,6 @@ public class PersonController {
 
     @PutMapping("/update")
     public ResponseEntity<Map<String, Object>> updatePerson(@RequestBody PersonRequestDTO request) {
-        // Se o requestID mudar, o novo requestID será usado para auditoria e futuras operações
         return personService.updatePerson(request);
     }
 
