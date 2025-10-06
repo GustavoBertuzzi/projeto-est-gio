@@ -14,10 +14,12 @@ public record MaterialRequestDTO(
         String requestId,
 
         @Schema(description = "Instância de uma pessoa")
-        @NotNull(message = "Person não pode ser nulo")
+        @NotNull(message = "Documento não pode ser nulo")
+        @Valid
         DocumentDTO person,
 
         @Schema(description = "Instância de variáveis obrigatórias de um material", example = "materialCode")
         @NotNull(message = "Material não pode ser nulo")
+        @Valid
         MaterialInnerDTO material) {
 }

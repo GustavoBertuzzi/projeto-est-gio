@@ -22,7 +22,7 @@ public interface MaterialRepository extends JpaRepository<MaterialModel, Long> {
     // Verifica se existe material com esse código para a pessoa, exceto um ID específico
     boolean existsByMaterialCodeAndIdPersonAndIdMaterialNot(String materialCode, Long idPerson, Long idMaterial);
 
-    Optional<MaterialModel> findByIdPersonAndMaterialCode(Long idPerson, String materialCode);
+    Optional<MaterialModel> findByIdPersonAndMaterialCode(@Param("idPerson") Long idPerson, @Param("materialCode") String materialCode);
 
     // Retorna materiais pelo documento da pessoa
     @Query("SELECT m FROM material m JOIN person p ON m.idPerson = p.idPerson WHERE p.document = :document")

@@ -15,7 +15,7 @@ public record AuthDTO(
         @Valid
         String requestId,
 
-        @NotBlank(message = "O nome é obrigatório")
+        @NotBlank(message = "O login é obrigatório")
         @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
         @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
         @Column(name="login", unique = true)
@@ -24,6 +24,7 @@ public record AuthDTO(
 
         @Column(nullable = false)
         @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+        @NotBlank(message = "Senha é obrigatória")
         @Schema(description = "Senha relacionada ao Login para autenticação")
         String password
 
