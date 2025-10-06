@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +32,9 @@ public class Study_HoursService {
 
     @Autowired
     AuditoryProducer auditoryProducer;
+
+    @Autowired
+    private AuthService authService;
 
     private static final Logger logger = LoggerFactory.getLogger(Study_HoursService.class);
 
@@ -47,6 +51,18 @@ public class Study_HoursService {
     }
 
     public BaseResponse findStudyHours(@Valid StudyHoursGetDTO dto) {
+
+        try {
+            authService.findByRequestID(dto.requestID());
+        } catch (Exception e) {
+            return new BaseResponse(
+                    dto.requestID(),
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
 
         if (dto.person() != null && dto.person().document() != null) {
             String document = dto.person().document();
@@ -66,7 +82,7 @@ public class Study_HoursService {
 
             List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
 
-            if (studyHours.isEmpty()){
+            if (studyHours.isEmpty()) {
                 return new BaseResponse(
                         null,
                         OperationCode.HOURS_NotFound.getCode(),
@@ -118,16 +134,30 @@ public class Study_HoursService {
         );
     }
 
-    public BaseResponse addHours(@Valid StudyHoursAddDTO dto) {
+    public BaseResponse addHours(StudyHoursAddDTO dto) {
+        String requestID = dto.requestID();
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
+
         String document = dto.person().document();
         String materialCode = dto.material().materialCode();
         Double hours = dto.hours();
 
-        logger.info("Lançando horas via DTO: document={}, materialCode={}, hours={}", document, materialCode, hours);
+        logger.info("Lançando horas via DTO: document={}, materialCode={}, hours={}, requestID={}", document, materialCode, hours, requestID);
 
         if (document == null || document.isBlank()) {
             logger.error("Falha: document vazio");
-            return new BaseResponse(null,
+            return new BaseResponse(requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "Document não pode ser vazio.",
                     null,
@@ -136,7 +166,7 @@ public class Study_HoursService {
 
         if (materialCode == null || materialCode.isBlank()) {
             logger.error("Falha: materialCode vazio");
-            return new BaseResponse(null,
+            return new BaseResponse(requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "MaterialCode não pode ser vazio.",
                     null,
@@ -145,7 +175,7 @@ public class Study_HoursService {
 
         if (hours == null || hours <= 0) {
             logger.error("Falha: quantidade de horas inválida: {}", hours);
-            return new BaseResponse(null,
+            return new BaseResponse(requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "A quantidade de horas deve ser maior que zero.",
                     null,
@@ -155,7 +185,7 @@ public class Study_HoursService {
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
             logger.warn("Person não encontrada para document={}", document);
-            return new BaseResponse(null,
+            return new BaseResponse(requestID,
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
                     null,
@@ -165,7 +195,7 @@ public class Study_HoursService {
         Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
         if (materialOpt.isEmpty()) {
             logger.warn("Material não encontrado para materialCode={}", materialCode);
-            return new BaseResponse(null,
+            return new BaseResponse(requestID,
                     OperationCode.MATERIAL_NotFound.getCode(),
                     OperationCode.MATERIAL_NotFound.getDescription(),
                     null,
@@ -180,9 +210,9 @@ public class Study_HoursService {
         if (existingOpt.isPresent()) {
             Double existingHours = existingOpt.get().getHours();
 
-            if (existingHours > 9999){
+            if (existingHours > 9999) {
                 logger.warn("Quantidade máxima de horas foi atingida: {}", existingHours);
-                return new BaseResponse(null,
+                return new BaseResponse(requestID,
                         OperationCode.HOURS_MAX_RANGE.getCode(),
                         OperationCode.HOURS_MAX_RANGE.getDescription(),
                         null,
@@ -201,7 +231,6 @@ public class Study_HoursService {
         }
 
         Study_HoursModel saved = study_hoursRepository.save(studyhours);
-
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         AccessModel accessModel = (AccessModel) authentication.getPrincipal();
@@ -230,7 +259,7 @@ public class Study_HoursService {
         responseMap.put("hours", saved.getHours());
 
         return new BaseResponse(
-                null,
+                requestID,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
                 null,
@@ -238,24 +267,34 @@ public class Study_HoursService {
         );
     }
 
-
     public BaseResponse delete(@Valid StudyHoursDeleteDTO dto) {
+        String requestID = dto.requestID();
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
+
         String document = dto.person().document();
         String materialCode = dto.material() != null ? dto.material().materialCode() : null;
         Double hours = dto.hours();
-        String request = dto.requestID();
 
         if ((materialCode == null || materialCode.isBlank()) && hours == null) {
-            return deleteAllByDocument(document, request);
+            return deleteAllByDocument(document, requestID);
         }
         if (hours == null) {
-            return deleteByDocumentAndCode(document, materialCode, request);
+            return deleteByDocumentAndCode(document, materialCode, requestID);
         }
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         AccessModel accessModel = (AccessModel) authentication.getPrincipal();
-
-
 
         RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
                 accessModel.getLogin(),
@@ -272,10 +311,23 @@ public class Study_HoursService {
             logger.warn("Falha ao enviar mensagem de Exclusão de Horas de Estudo para RabbitMQ: {}", ex.getMessage());
         }
 
-        return deleteSpecificHours(document, materialCode, hours, request);
+        return deleteSpecificHours(document, materialCode, hours, requestID);
     }
 
     public BaseResponse deleteAllByDocument(String document, String requestID) {
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
+
         logger.info("Deletando todas as horas para document={}", document);
 
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
@@ -303,7 +355,6 @@ public class Study_HoursService {
         study_hoursRepository.deleteAll(studyHours);
         logger.info("Horas deletadas com sucesso para document={}", document);
 
-
         return new BaseResponse(
                 requestID,
                 OperationCode.SUCCESSFUL_Operation.getCode(),
@@ -313,6 +364,19 @@ public class Study_HoursService {
     }
 
     public BaseResponse deleteByDocumentAndCode(String document, String materialCode, String requestID) {
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
+
         logger.info("Deletando horas para document={} e materialCode={}", document, materialCode);
 
         if (materialCode == null || materialCode.isBlank()) {
@@ -364,6 +428,19 @@ public class Study_HoursService {
     }
 
     public BaseResponse deleteSpecificHours(String document, String materialCode, Double hours, String requestID) {
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "RequestID inválido ou não encontrado",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus()
+            );
+        }
+
         logger.info("Deletando horas específicas: document={}, materialCode={}, hours={}", document, materialCode, hours);
 
         if (hours == null || hours <= 0) {
@@ -429,5 +506,4 @@ public class Study_HoursService {
                 model,
                 OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
-
 }

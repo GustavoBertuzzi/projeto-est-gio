@@ -2,7 +2,9 @@ package br.com.hst.interniship.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -39,6 +41,13 @@ public class AccessModel implements UserDetails {
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
+    @Column(nullable = false)
+    @Schema(description = "Requisição de ID presente nas requisições de register", example = "Java-010 ou null")
+    @NotBlank(message = "requestId não pode ser vazio")
+    @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+    @Valid
+    private String requestID;
 
 
     //Implementação USERDETAILS

@@ -50,7 +50,6 @@ public class AccessAuthController {
 
     @PostMapping("/login")
     public BaseResponse login(@RequestBody @Valid AuthDTO data){
-        System.out.println("--------------------------- nome: " + data.login() + " --------------------------");
         try {
             String rawPassword = data.login() + data.password();
             var usernamePassword = new UsernamePasswordAuthenticationToken(data.login(), rawPassword);
@@ -59,7 +58,7 @@ public class AccessAuthController {
 
             RabbitMQDTO dataDTO = new RabbitMQDTO(
                     data.login(),
-                    data.requestId(),
+                    data.requestID(),
                     Map.of("login", data.login()),
                     Map.of("status", "Sucesso na requisição de Login"),
                     LocalDateTime.now()
@@ -69,7 +68,7 @@ public class AccessAuthController {
             log.info("Login realizado para o usuário {}", data.login());
 
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     OperationCode.SUCCESSFUL_Operation.getDescription(),
                     token,
@@ -78,7 +77,7 @@ public class AccessAuthController {
 
         } catch (UsernameNotFoundException e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.LOGIN_NotFound.getCode(),
                     OperationCode.LOGIN_NotFound.getDescription(),
                     null,
@@ -86,7 +85,7 @@ public class AccessAuthController {
             );
         } catch (BadCredentialsException e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.INVALID_Credentials.getCode(),
                     OperationCode.INVALID_Credentials.getDescription(),
                     null,
@@ -94,7 +93,7 @@ public class AccessAuthController {
             );
         } catch (Exception e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
                     null,
@@ -108,7 +107,7 @@ public class AccessAuthController {
 
         if (accessRepository.findByLogin(data.login()).isPresent()) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.LOGIN_AlreadyExists.getCode(),
                     OperationCode.LOGIN_AlreadyExists.getDescription(),
                     data,
@@ -120,6 +119,7 @@ public class AccessAuthController {
         String encryptedPassword = new BCryptPasswordEncoder().encode(rawPassword);
 
         AccessModel newAccessModel = AccessModel.builder()
+                .requestID(data.requestID())
                 .login(data.login())
                 .password(encryptedPassword)
                 .build();
@@ -128,7 +128,7 @@ public class AccessAuthController {
 
         RabbitMQDTO registerDTO = new RabbitMQDTO(
                 newAccessModel.getLogin(),
-                data.requestId(),
+                data.requestID(),
                 Map.of("register", newAccessModel.getLogin()),
                 Map.of("status", "Sucesso na requisição de Registro"),
                 LocalDateTime.now()
@@ -140,7 +140,7 @@ public class AccessAuthController {
         log.warn("Cadastro realizado com sucesso!");
 
         return new BaseResponse(
-                data.requestId(),
+                data.requestID(),
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
                 newAccessModel,

@@ -13,7 +13,7 @@ public record RegisterDTO(
         @NotBlank(message = "requestId não pode ser vazio")
         @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
         @Valid
-        String requestId,
+        String requestID,
 
         @NotBlank(message = "O login é obrigatório")
         @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
