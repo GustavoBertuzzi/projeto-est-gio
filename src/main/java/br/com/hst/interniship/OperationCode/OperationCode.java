@@ -9,14 +9,15 @@ public enum OperationCode {
     LOGIN_AlreadyExists("11", "Login already at database", HttpStatus.BAD_REQUEST),
     LOGIN_NotFound("12", "Login not found at database", HttpStatus.BAD_REQUEST),
     ACCESS_Denied("13", "Access Denied", HttpStatus.BAD_REQUEST),
-    INVALID_RequestValue("20", "Invalid Request Value", HttpStatus.UNAUTHORIZED),
+    INVALID_RequestValue("20", "Invalid Request Value", HttpStatus.BAD_REQUEST),
     PERSON_AlreadyExists("31", "Person already at database", HttpStatus.BAD_REQUEST),
     PERSON_NotFound("32", "Person not found at database", HttpStatus.BAD_REQUEST),
-    ARGUMENT_Null("33", "Field cannot be null", HttpStatus.BAD_REQUEST),
+    ARGUMENT_NullOrEmpty("33", "Field cannot be null ", HttpStatus.BAD_REQUEST),
     MATERIAL_AlreadyExists("41", "Material already related to this Person", HttpStatus.UNAUTHORIZED),
     MATERIAL_NotFound("42", "Material not found at database", HttpStatus.NOT_FOUND),
     MATERIAL_StillRelated("43", "There are still materials related to this person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
+    PERSON_HAS_MATERIAL("44", "Cannot delete person with registered materials", HttpStatus.BAD_REQUEST),
     HOURS_StillRelated("50", "There are still hours related to this material/person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),

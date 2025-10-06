@@ -1,11 +1,8 @@
 package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
-import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.MaterialModel;
-import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.*;
-import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.security.SecurityConfig;
@@ -79,10 +76,10 @@ public class MaterialController {
             log.error("Erro inesperado ao inserir material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialRequestDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             ));
         }
     }
@@ -215,10 +212,10 @@ public class MaterialController {
             log.error("Erro inesperado ao atualizar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     materialDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             ));
         }
     }
@@ -255,10 +252,10 @@ public class MaterialController {
             log.error("Erro inesperado ao deletar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
                     deleteDTO.requestId(),
-                    OperationCode.ARGUMENT_Null.getCode(),
-                    OperationCode.ARGUMENT_Null.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.ARGUMENT_Null.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             ));
         }
     }

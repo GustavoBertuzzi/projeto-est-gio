@@ -19,13 +19,14 @@ public class PersonModel {
     private Long idPerson;
 
     @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
+    @Size(max = 32, message = "Nome deve ter no máximo 32 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
     @Column(name="name_person")
     private String name;
 
     @NotBlank(message = "Documento é obrigatório")
-    @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
+    @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
+    @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
     @Column(name="document_person", unique = true)
     private String document;
 
@@ -34,7 +35,7 @@ public class PersonModel {
     @Column(name="age_person")
     private Integer age;
 
-    @Size(max = 50, message = "Ocupação deve ter no máximo 50 caracteres")
+    @Size(max = 32, message = "Ocupação deve ter no máximo 32 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]*$", message = "Ocupação deve ter apenas letras")
     @Column(name="ocupation_person")
     private String ocupation;
@@ -42,13 +43,14 @@ public class PersonModel {
     @Column(name="date_person")
     private LocalDateTime dt_last_update;
 
-    public PersonModel() {}
-
     public PersonModel(String name, String document, Integer age, String ocupation) {
         this.name = name;
         this.document = document;
         this.age = age;
         this.ocupation = ocupation;
+    }
+
+    public PersonModel() {
     }
 
     @PrePersist
@@ -66,5 +68,9 @@ public class PersonModel {
                 ", age=" + age +
                 ", ocupation='" + ocupation + '\'' +
                 '}';
+    }
+
+    public Object getDtLastUpdate() {
+        return null;
     }
 }
