@@ -11,15 +11,18 @@ public enum OperationCode {
     ACCESS_Denied("13", "Access Denied", HttpStatus.BAD_REQUEST),
     INVALID_RequestValue("20", "Invalid Request Value", HttpStatus.UNAUTHORIZED),
     PERSON_AlreadyExists("31", "Person already at database", HttpStatus.BAD_REQUEST),
-    PERSON_NotFound("32", "Person not found at database", HttpStatus.BAD_REQUEST),
+    PERSON_NotFound("32", "Person not found at database", HttpStatus.NOT_FOUND),
     ARGUMENT_NullOrEmpty("33", "Field cannot be null or empty", HttpStatus.BAD_REQUEST),
     MATERIAL_AlreadyExists("41", "Material already related to this Person", HttpStatus.UNAUTHORIZED),
     MATERIAL_NotFound("42", "Material not found at database", HttpStatus.NOT_FOUND),
     MATERIAL_StillRelated("43", "This material is already linked to this person", HttpStatus.BAD_REQUEST),
+    MATERIAL_CodeTooLong("44", "Material code must have at most 3 characters", HttpStatus.BAD_REQUEST),
     HOURS_StillRelated("50", "There are still hours related to this material/person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),
-    INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR);
+    INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR),
+    VARIABLE_MAX_CHARACTER("100", "the maximum number of character has been used", HttpStatus.BAD_REQUEST);
+
 
     private final String code;
     private final String description;

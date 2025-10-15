@@ -96,7 +96,7 @@ class Study_HoursServiceTest {
         when(personRepository.findByDocument(person.getDocument())).thenReturn(Optional.of(person));
         when(materialRepository.findByMaterialCode(material.getMaterialCode())).thenReturn(Optional.of(material));
         when(study_hoursRepository.findFirstByPersonAndMaterial(person, material)).thenReturn(List.of());
-        when(study_hoursRepository.save(any(Study_HoursModel.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(study_hoursRepository.insertMaterial(any(Study_HoursModel.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         BaseResponse response = study_hoursService.addHours(person.getDocument(), material.getMaterialCode(), 5.0);
 
@@ -154,7 +154,7 @@ class Study_HoursServiceTest {
         when(personRepository.findByDocument(person.getDocument())).thenReturn(Optional.of(person));
         when(materialRepository.findByMaterialCode(material.getMaterialCode())).thenReturn(Optional.of(material));
         when(study_hoursRepository.findFirstByPersonAndMaterial(person, material)).thenReturn(List.of(studyHours));
-        when(study_hoursRepository.save(any(Study_HoursModel.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(study_hoursRepository.insertMaterial(any(Study_HoursModel.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         BaseResponse response = study_hoursService.deleteSpecificHours(person.getDocument(), material.getMaterialCode(), 2.0);
 

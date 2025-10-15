@@ -10,6 +10,7 @@ public record MaterialInnerDTO(
         @NotBlank(message = "Nome do material não pode ser vazio ou nulo")
         @Size(max = 50, message = "Nome do material deve ter no máximo 50 caracteres")
         @Schema(description = "Nome do material em 50 caracteres", example = "Curso de Linguagem de Programação LUA")
+        @Size(max = 32, message = "O Nome do Material deve ter no máximo 32 caracteres.")
         String materialName,
 
         @NotBlank(message = "Código do Material não pode ser vazio ou nulo")

@@ -2,7 +2,6 @@ package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.MaterialModel;
-import br.com.hst.interniship.model.dto.RegisterDTO;
 import br.com.hst.interniship.model.dto.materialDTO.*;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
@@ -14,19 +13,19 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -62,7 +61,7 @@ public class MaterialController {
         log.info("Requisição de Inserção de Material");
 
         try {
-            BaseResponse savedMaterialDTO = materialService.save(materialRequestDTO);
+            BaseResponse savedMaterialDTO = materialService.insertMaterial(materialRequestDTO);
             savedMaterialDTO.setRequestId(materialRequestDTO.requestId());
 
             return ResponseEntity.status(savedMaterialDTO.getHttpStatus()).body(savedMaterialDTO);
@@ -171,7 +170,7 @@ public class MaterialController {
     public ResponseEntity<BaseResponse> updateMaterialByMaterialCode(@RequestBody @Valid MaterialRequestDTO materialDTO) {
         log.info("Requisição UPDATE de Material para documento {}", materialDTO.person().document());
         try {
-            BaseResponse response = materialService.update(materialDTO.person().document(), materialDTO);
+            BaseResponse response = materialService.updateMaterial(materialDTO.person().document(), materialDTO);
             return ResponseEntity.status(response.getHttpStatus()).body(response);
 
         } catch (ResponseStatusException responseStatusException) {
@@ -228,29 +227,54 @@ public class MaterialController {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
         String idRequest = null;
-        if (ex.getBindingResult().getTarget() instanceof MaterialGetRequestDTO materialRequestDTO) {
-            idRequest = materialRequestDTO.requestId();
+
+        Object target = ex.getBindingResult().getTarget();
+        if (target instanceof MaterialGetRequestDTO dto) {
+            idRequest = dto.requestId();
         }
 
-        String errorMessage = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error -> error.getDefaultMessage())
+        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
+
+        boolean size = fieldErrors.stream()
+                .anyMatch(error -> "Size".equalsIgnoreCase(error.getCode()));
+
+        boolean notblank = fieldErrors.stream()
+                .anyMatch(error -> "NotBlank".equalsIgnoreCase(error.getCode())
+                        || "NotNull".equalsIgnoreCase(error.getCode()));
+
+        boolean pattern = fieldErrors.stream()
+                .anyMatch(error -> "Pattern".equalsIgnoreCase(error.getCode()));
+
+        OperationCode operationCode;
+        if (notblank) {
+            operationCode = OperationCode.ARGUMENT_NullOrEmpty;
+        } else if (size) {
+            operationCode = OperationCode.VARIABLE_MAX_CHARACTER;
+        } else if (pattern) {
+            operationCode = OperationCode.INVALID_RequestValue;
+        } else {
+            operationCode = OperationCode.INVALID_RequestValue;
+        }
+
+        String errorMessage = fieldErrors.stream()
+                .map(FieldError::getDefaultMessage)
+                .filter(Objects::nonNull)
                 .collect(Collectors.joining("; " + System.lineSeparator()));
 
-        if (errorMessage.isEmpty()) {
-            errorMessage ="Erro de validação no modelo";
+        if (errorMessage.isBlank()) {
+            errorMessage = "Erro de validação no modelo";
         }
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new BaseResponse(
                         idRequest,
-                        OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                        operationCode.getCode(),
                         errorMessage,
                         null,
-                        OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+                        operationCode.getHttpStatus()
                 ));
     }
+
 
 
 

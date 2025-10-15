@@ -33,7 +33,7 @@ class Study_HoursRepositoryTest {
         person.setName("Gustavo");
         person.setDocument("1234567890");
         person.setAge(10);
-        person.setPassword("123456");
+        //person.setPassword("123456");
         person.setOcupation("junior");
         return personRepository.save(person);
     }

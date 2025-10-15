@@ -39,11 +39,11 @@ class PersonServiceTest {
     @Test
     void save_encodesPasswordAndSaves() {
         when(passwordEncoder.encode("senha123")).thenReturn("encoded");
-        when(personRepository.save(any(PersonModel.class))).thenAnswer(i -> i.getArgument(0));
-        PersonModel saved = personService.save(person);
+        when(personRepository.insertMaterial(any(PersonModel.class))).thenAnswer(i -> i.getArgument(0));
+        PersonModel saved = personService.insertMaterial(person);
         assertThat(saved.getPassword()).isEqualTo("encoded");
         verify(passwordEncoder, times(1)).encode("senha123");
-        verify(personRepository, times(1)).save(any(PersonModel.class));
+        verify(personRepository, times(1)).insertMaterial(any(PersonModel.class));
     }
     @Test
     void findById_returnsWhenFound() {
@@ -91,7 +91,7 @@ class PersonServiceTest {
         updated.setPassword("senha321");
         when(personRepository.findById(1L)).thenReturn(Optional.of(person));
         when(passwordEncoder.encode("senha321")).thenReturn("encodedNew");
-        when(personRepository.save(any(PersonModel.class))).thenAnswer(i -> i.getArgument(0));
+        when(personRepository.insertMaterial(any(PersonModel.class))).thenAnswer(i -> i.getArgument(0));
         PersonModel result = personService.update(1L, updated);
         assertThat(result.getName()).isEqualTo("Novo");
         assertThat(result.getDocument()).isEqualTo("87654321");
@@ -99,7 +99,7 @@ class PersonServiceTest {
         assertThat(result.getOcupation()).isEqualTo("senior");
         assertThat(result.getPassword()).isEqualTo("encodedNew");
         verify(passwordEncoder, times(1)).encode("senha321");
-        verify(personRepository, times(1)).save(any(PersonModel.class));
+        verify(personRepository, times(1)).insertMaterial(any(PersonModel.class));
     }
     @Test
     void update_throwsWhenNotFound() {

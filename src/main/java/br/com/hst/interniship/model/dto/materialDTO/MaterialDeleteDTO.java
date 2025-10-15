@@ -13,6 +13,7 @@ public record MaterialDeleteDTO(
         @Schema(description = "Requisição de ID presente nas requisições de material", example = "Java-010 ou null")
         @NotBlank(message = "requestId não pode ser vazio ou nulo")
         @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @Size(max = 32, message = "O Documento deve ter no máximo 32 caracteres.")
         @Valid
         String requestId,
 

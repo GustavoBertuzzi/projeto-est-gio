@@ -1,8 +1,11 @@
 package br.com.hst.interniship.model;
 
+import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -11,6 +14,8 @@ import java.time.LocalDateTime;
 @Table(name = "person")
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class PersonModel {
 
     @Id
@@ -42,16 +47,13 @@ public class PersonModel {
     @Column(name="date_person")
     private LocalDateTime dt_last_update;
 
-    public PersonModel() {
-        // construtor vazio obrigatório para JPA
-    }
-
     public PersonModel(String name, String document, Integer age, String ocupation) {
         this.name = name;
         this.document = document;
         this.age = age;
         this.ocupation = ocupation;
     }
+
 
     @PrePersist
     @PreUpdate

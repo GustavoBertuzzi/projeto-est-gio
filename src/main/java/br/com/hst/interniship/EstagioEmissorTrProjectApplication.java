@@ -9,16 +9,5 @@ public class EstagioEmissorTrProjectApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(EstagioEmissorTrProjectApplication.class, args);
 	}
-	// ORGANIZAR O GET REQUEST DO MATERIAL
-	/*
-	*
-	*
-	* 
-	*
-	*
-	*
-	*
-	*
-	*
-	* */
+	// ORGANIZAR E SIMPLIFICAR OS CONTROLLERS
 }

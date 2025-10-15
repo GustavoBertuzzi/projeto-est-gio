@@ -22,7 +22,6 @@ import br.com.hst.interniship.repository.Study_HoursRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -46,11 +45,14 @@ public class MaterialService {
     @Autowired
     AuditoryProducer auditoryProducer;
 
+
     private static final Logger log = LoggerFactory.getLogger(MaterialService.class);
 
+    public MaterialService(PersonRepository personRepository, MaterialRepository materialRepository, Study_HoursRepository studyHoursRepository, AuditoryProducer auditoryProducer) {
+    }
 
 
-    public BaseResponse save(MaterialRequestDTO materialRequestDTO) {
+    public BaseResponse insertMaterial(MaterialRequestDTO materialRequestDTO) {
 
         Optional<PersonModel> personOptional = personRepository.findByDocument(materialRequestDTO.person().document());
 
@@ -63,6 +65,7 @@ public class MaterialService {
                     OperationCode.PERSON_NotFound.getHttpStatus()
             );
         }
+
 
         Long idPerson = personOptional.get().getIdPerson();
 
@@ -111,6 +114,7 @@ public class MaterialService {
         return new BaseResponse(materialRequestDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(), null, OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
+
 
 
     public List<MaterialModel> findByDocument(String document) {
@@ -253,7 +257,7 @@ public class MaterialService {
 
 
 
-    public BaseResponse update(String document, MaterialRequestDTO materialDTOUpdated) {
+    public BaseResponse updateMaterial(String document, MaterialRequestDTO materialDTOUpdated) {
         if (!personRepository.existsByDocument(document)) {
             return new BaseResponse(
                     materialDTOUpdated.requestId(),
@@ -394,7 +398,7 @@ public class MaterialService {
                 .stream()
                 .sorted(Comparator
                         .comparing(FieldError::getField)
-                        .thenComparing(FieldError::getCode) // garante ordem pelo tipo de validação (NotBlank, Pattern, etc.)
+                        .thenComparing(FieldError::getCode)
                         .thenComparing(FieldError::getDefaultMessage))
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining("; " + System.lineSeparator()));
