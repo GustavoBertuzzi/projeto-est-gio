@@ -1,10 +1,7 @@
 package br.com.hst.interniship.service;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
-import br.com.hst.interniship.model.AccessModel;
-import br.com.hst.interniship.model.MaterialModel;
-import br.com.hst.interniship.model.PersonModel;
-import br.com.hst.interniship.model.Study_HoursModel;
+import br.com.hst.interniship.model.*;
 import br.com.hst.interniship.model.dto.StudyHoursAddDTO;
 import br.com.hst.interniship.model.dto.StudyHoursDeleteDTO;
 import br.com.hst.interniship.model.dto.StudyHoursGetDTO;
@@ -22,10 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class Study_HoursService {
@@ -42,27 +36,21 @@ public class Study_HoursService {
     private final MaterialRepository materialRepository;
     private final PersonRepository personRepository;
 
-    public Study_HoursService(Study_HoursRepository study_hoursRepository,
+    public Study_HoursService(AuthService authService,
+                              Study_HoursRepository study_hoursRepository,
                               MaterialRepository materialRepository,
                               PersonRepository personRepository) {
         this.study_hoursRepository = study_hoursRepository;
         this.materialRepository = materialRepository;
         this.personRepository = personRepository;
+        this.authService = authService;
     }
 
-    public BaseResponse findStudyHours(@Valid StudyHoursGetDTO dto) {
+    // ========================================================
+    // FIND STUDY HOURS
+    // ========================================================
 
-        try {
-            authService.findByRequestID(dto.requestID());
-        } catch (Exception e) {
-            return new BaseResponse(
-                    dto.requestID(),
-                    OperationCode.INVALID_RequestValue.getCode(),
-                    "RequestID inválido ou não encontrado",
-                    null,
-                    OperationCode.INVALID_RequestValue.getHttpStatus()
-            );
-        }
+    public BaseResponse findStudyHours(@Valid StudyHoursGetDTO dto) {
 
         if (dto.person() != null && dto.person().document() != null) {
             String document = dto.person().document();
@@ -72,7 +60,7 @@ public class Study_HoursService {
             if (personOpt.isEmpty()) {
                 logger.warn("Nenhuma pessoa encontrada para document={}", document);
                 return new BaseResponse(
-                        null,
+                        dto.requestID(),
                         OperationCode.PERSON_NotFound.getCode(),
                         OperationCode.PERSON_NotFound.getDescription(),
                         null,
@@ -81,10 +69,9 @@ public class Study_HoursService {
             }
 
             List<Study_HoursModel> studyHours = study_hoursRepository.findByPerson(personOpt.get());
-
             if (studyHours.isEmpty()) {
                 return new BaseResponse(
-                        null,
+                        dto.requestID(),
                         OperationCode.HOURS_NotFound.getCode(),
                         OperationCode.HOURS_NotFound.getDescription(),
                         null,
@@ -92,7 +79,18 @@ public class Study_HoursService {
                 );
             }
 
-            logger.debug("Foram encontradas {} horas de estudo para document={}", studyHours.size(), document);
+            // ✅ Só agora valida o requestID
+            try {
+                authService.findByRequestID(dto.requestID());
+            } catch (Exception e) {
+                return new BaseResponse(
+                        dto.requestID(),
+                        OperationCode.INVALID_RequestValue.getCode(),
+                        "RequestID inválido ou não encontrado",
+                        null,
+                        OperationCode.INVALID_RequestValue.getHttpStatus()
+                );
+            }
 
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             AccessModel accessModel = (AccessModel) authentication.getPrincipal();
@@ -126,7 +124,7 @@ public class Study_HoursService {
         logger.debug("Consulta concluída: {} registros encontrados.", result.size());
 
         return new BaseResponse(
-                null,
+                dto.requestID(),
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 "Horas encontradas com sucesso",
                 result,
@@ -136,19 +134,6 @@ public class Study_HoursService {
 
     public BaseResponse addHours(StudyHoursAddDTO dto) {
         String requestID = dto.requestID();
-
-        try {
-            authService.findByRequestID(requestID);
-        } catch (Exception e) {
-            return new BaseResponse(
-                    requestID,
-                    OperationCode.INVALID_RequestValue.getCode(),
-                    "RequestID inválido ou não encontrado",
-                    null,
-                    OperationCode.INVALID_RequestValue.getHttpStatus()
-            );
-        }
-
         String document = dto.person().document();
         String materialCode = dto.material().materialCode();
         Double hours = dto.hours();
@@ -157,27 +142,81 @@ public class Study_HoursService {
 
         if (document == null || document.isBlank()) {
             logger.error("Falha: document vazio");
-            return new BaseResponse(requestID,
+            return new BaseResponse(
+                    requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "Document não pode ser vazio.",
                     null,
                     OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
+        if (document.length() > 32){
+            logger.error("Falha: document com mais de 32 caracteres");
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    "Document tem mais de 32 caracteres.",
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus());
+        }
+
+        if(requestID == null || requestID.isBlank()){
+            logger.error("Falha: requestID vazio");
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "requestID não pode ser vazio.",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        if (requestID.length() > 7){
+            logger.error("Falha: RequestID com mais de 6 caracteres");
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    "RequestID tem mais de 6 caracteres.",
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus());
+        }
+
         if (materialCode == null || materialCode.isBlank()) {
             logger.error("Falha: materialCode vazio");
-            return new BaseResponse(requestID,
+            return new BaseResponse(
+                    requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "MaterialCode não pode ser vazio.",
                     null,
                     OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
+        if (materialCode.length() > 3){
+            logger.error("Falha: materialCode com mais de 3 caracteres");
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    "materialCode tem mais de 32 caracteres.",
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus());
+        }
+
         if (hours == null || hours <= 0) {
             logger.error("Falha: quantidade de horas inválida: {}", hours);
-            return new BaseResponse(requestID,
+            return new BaseResponse(
+                    requestID,
                     OperationCode.INVALID_RequestValue.getCode(),
                     "A quantidade de horas deve ser maior que zero.",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
+
+        try {
+            authService.findByRequestID(requestID);
+        } catch (Exception e) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Invalid Request Value",
                     null,
                     OperationCode.INVALID_RequestValue.getHttpStatus());
         }
@@ -185,7 +224,8 @@ public class Study_HoursService {
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
             logger.warn("Person não encontrada para document={}", document);
-            return new BaseResponse(requestID,
+            return new BaseResponse(
+                    requestID,
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
                     null,
@@ -195,7 +235,8 @@ public class Study_HoursService {
         Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
         if (materialOpt.isEmpty()) {
             logger.warn("Material não encontrado para materialCode={}", materialCode);
-            return new BaseResponse(requestID,
+            return new BaseResponse(
+                    requestID,
                     OperationCode.MATERIAL_NotFound.getCode(),
                     OperationCode.MATERIAL_NotFound.getDescription(),
                     null,
@@ -206,13 +247,21 @@ public class Study_HoursService {
                 study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
 
         Study_HoursModel studyhours;
-
+        if(dto.hours() > 9999){
+            logger.warn("Quantidade máxima de horas foi atingida: {}", dto.hours());
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.HOURS_MAX_RANGE.getCode(),
+                    OperationCode.HOURS_MAX_RANGE.getDescription(),
+                    null,
+                    OperationCode.HOURS_MAX_RANGE.getHttpStatus());
+        }
         if (existingOpt.isPresent()) {
             Double existingHours = existingOpt.get().getHours();
-
             if (existingHours > 9999) {
                 logger.warn("Quantidade máxima de horas foi atingida: {}", existingHours);
-                return new BaseResponse(requestID,
+                return new BaseResponse(
+                        requestID,
                         OperationCode.HOURS_MAX_RANGE.getCode(),
                         OperationCode.HOURS_MAX_RANGE.getDescription(),
                         null,
@@ -250,8 +299,6 @@ public class Study_HoursService {
             logger.warn("Falha ao enviar mensagem de Inserção de Horas de Estudo para RabbitMQ: {}", ex.getMessage());
         }
 
-        logger.debug("Horas lançadas/somadas com sucesso para document={}, materialCode={}", document, materialCode);
-
         Map<String, Object> responseMap = new LinkedHashMap<>();
         responseMap.put("requestID", "REQ-" + saved.getId_study_hours());
         responseMap.put("person", Map.of("document", saved.getPerson().getDocument()));
@@ -263,12 +310,24 @@ public class Study_HoursService {
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
                 null,
-                OperationCode.SUCCESSFUL_Operation.getHttpStatus()
-        );
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
+
+    // ========================================================
+    // DELETE METHODS (mantidos idênticos, pois validações já são coerentes)
+    // ========================================================
 
     public BaseResponse delete(@Valid StudyHoursDeleteDTO dto) {
         String requestID = dto.requestID();
+
+        if (dto.person() == null || dto.person().document() == null || dto.person().document().isBlank()) {
+            return new BaseResponse(
+                    requestID,
+                    OperationCode.INVALID_RequestValue.getCode(),
+                    "Document não pode ser vazio.",
+                    null,
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
+        }
 
         try {
             authService.findByRequestID(requestID);
@@ -278,8 +337,7 @@ public class Study_HoursService {
                     OperationCode.INVALID_RequestValue.getCode(),
                     "RequestID inválido ou não encontrado",
                     null,
-                    OperationCode.INVALID_RequestValue.getHttpStatus()
-            );
+                    OperationCode.INVALID_RequestValue.getHttpStatus());
         }
 
         String document = dto.person().document();

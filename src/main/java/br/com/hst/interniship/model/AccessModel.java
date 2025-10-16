@@ -43,7 +43,7 @@ public class AccessModel implements UserDetails {
     private String password;
 
     @Column(nullable = false)
-    @Schema(description = "Requisição de ID presente nas requisições de register", example = "Java-010 ou null")
+    @Schema(description = "Requisição de ID presente nas requisições de register", example = "Java-010")
     @NotBlank(message = "requestId não pode ser vazio")
     @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
     @Valid
