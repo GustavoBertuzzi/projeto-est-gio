@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+import static br.com.hst.interniship.repository.PersonRepository.personRepository;
+
 @Entity(name = "person")
 @Table(name = "person")
 @Getter
@@ -40,7 +42,7 @@ public class PersonModel {
     @Column(name="ocupation_person")
     private String ocupation;
 
-    @Column(name="date_person")
+    @Column(name="dt_last_update")
     private LocalDateTime dt_last_update;
 
     public PersonModel(String name, String document, Integer age, String ocupation) {
@@ -70,7 +72,22 @@ public class PersonModel {
                 '}';
     }
 
-    public Object getDtLastUpdate() {
-        return null;
+    public LocalDateTime getDtLastUpdate() {
+        return dt_last_update;
     }
+
+    public void setDtLastUpdate(LocalDateTime now) {
+        this.dt_last_update = now;
+    }
+
+    public Long getId() {
+        return idPerson;
+    }
+
+
+    private PersonModel insertPersonInDatabase(String document, String name, int age, String ocupation) {
+        PersonModel person = new PersonModel(name, document, age, ocupation);
+        return personRepository.save(person);
+    }
+
 }

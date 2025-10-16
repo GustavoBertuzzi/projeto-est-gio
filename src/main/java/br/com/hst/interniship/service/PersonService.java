@@ -5,6 +5,7 @@ import br.com.hst.interniship.exception.ResourceNotFoundException;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.personDTO.PersonDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
+import br.com.hst.interniship.model.dto.personDTO.PersonUpdateDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.PersonRepository;
@@ -48,12 +49,12 @@ public class PersonService {
         if (request == null || request.requestID() == null || request.requestID().isBlank()) {
             return buildOperationCodeResponse(null, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         String requestID = request.requestID();
         PersonDTO dto = request.person();
 
         if (dto.document() == null || dto.document().isBlank()) {
-            return buildOperationCodeResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty);
+            return buildOperationCodeResponse(requestID, OperationCode.INVALID_RequestValue);
         }
 
         Set<ConstraintViolation<PersonDTO>> violations = validator.validate(dto);
@@ -83,7 +84,7 @@ public class PersonService {
         if (request == null || request.requestID() == null || request.requestID().isBlank()) {
             return buildOperationCodeResponse(null, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         String requestID = request.requestID();
         PersonDTO dto = request.person();
 
@@ -120,11 +121,11 @@ public class PersonService {
         if (requestID == null || requestID.isBlank()) {
             return buildOperationCodeResponse(null, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         if (document == null || document.isBlank()) {
             return buildOperationCodeResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         if (!document.matches("^[0-9]+$")) {
             return buildOperationCodeResponse(requestID, OperationCode.INVALID_RequestValue);
         }
@@ -154,11 +155,11 @@ public class PersonService {
         if (requestID == null || requestID.isBlank()) {
             return buildOperationCodeResponse(null, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         if (document == null || document.isBlank()) {
             return buildOperationCodeResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty);
         }
-        
+
         if (!document.matches("^[0-9]+$")) {
             return buildOperationCodeResponse(requestID, OperationCode.INVALID_RequestValue);
         }
@@ -223,7 +224,7 @@ public class PersonService {
         if (ex.getBindingResult().getTarget() instanceof PersonRequestDTO registerDTO) {
             idRequest = registerDTO.requestID();
         }
-        
+
         if (idRequest == null || idRequest.isBlank()) {
             idRequest = null;
         }
@@ -256,5 +257,9 @@ public class PersonService {
                         null,
                         HttpStatus.INTERNAL_SERVER_ERROR
                 ));
+    }
+
+    public ResponseEntity<Map<String, Object>> updatePerson(Long personId, PersonUpdateDTO updateRequest) {
+        return null;
     }
 }

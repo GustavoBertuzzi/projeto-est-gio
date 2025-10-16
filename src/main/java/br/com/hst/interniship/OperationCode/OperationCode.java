@@ -23,6 +23,7 @@ public enum OperationCode {
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),
     INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR);
 
+    public static OperationCode PERSON_HasRelatedMaterials;
     private final String code;
     private final String description;
     private final HttpStatus httpStatus;

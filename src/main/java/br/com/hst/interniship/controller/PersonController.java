@@ -3,7 +3,6 @@ package br.com.hst.interniship.controller;
 import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonGetRequestDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonDeleteDTO;
-import br.com.hst.interniship.model.dto.personDTO.PersonDeleteDocumentDTO;
 import br.com.hst.interniship.service.PersonService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +17,7 @@ import java.util.*;
 public class PersonController {
 
     private final PersonService personService;
+    private Long personId;
 
     public PersonController(PersonService personService) {
         this.personService = personService;
