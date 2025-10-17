@@ -27,4 +27,5 @@ public record PersonDTO(
 
         @Nullable
         LocalDateTime dt_last_update
-) {}
+) {
+}

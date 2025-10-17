@@ -4,6 +4,7 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.personDTO.*;
+import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import jakarta.validation.Valid;
@@ -13,23 +14,26 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.ResponseEntity;
 
+import java.time.LocalDateTime;
 import java.util.Map;
-
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class PersonServiceTest {
-
     @Autowired
     private PersonService personService;
     @Autowired
     private PersonRepository personRepository;
     @Autowired
     private MaterialRepository materialRepository;
+    @MockBean
+    private AuditoryProducer auditoryProducer;
+
 
     @Nested
     @DisplayName("Testes do endpoint /insert")
@@ -392,13 +396,27 @@ class PersonServiceTest {
         }
 
         @Test
-        @DisplayName("Deve impedir inserir pessoa com documento duplicado")
-        void update_duplicateDocument_returnsError() {
-            PersonDTO personDTO = new PersonDTO("33344455566", "Paulo Silva", 28, "Dev", null);
-            personService.addPerson(new PersonRequestDTO("req1", personDTO));
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(new PersonRequestDTO("req2", personDTO));
-            assertNotNull(response.getBody());
+        @DisplayName("Deve atualizar dt_last_update corretamente e retornar resposta com campos esperados")
+        void update_dtLastUpdate_changesAndReturnsExpectedFields() throws InterruptedException {
+            PersonDTO original = new PersonDTO("77788899900", "Marcos Silva", 33, "Supervisor", null);
+            personService.addPerson(new PersonRequestDTO("req-insert-dt", original));
 
+            PersonModel personBefore = personRepository.findByDocument(original.document()).orElseThrow();
+            LocalDateTime dtBefore = personBefore.getDt_last_update();
+
+            Thread.sleep(1000);
+
+            PersonDTO updatedDTO = new PersonDTO("77788899900", "Marcos Silva Atualizado", 34, "Supervisor", null);
+            PersonRequestDTO requestUpdate = new PersonRequestDTO("req-update-dt", updatedDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(requestUpdate);
+
+            PersonModel personAfter = personRepository.findByDocument(original.document()).orElseThrow();
+            LocalDateTime dtAfter = personAfter.getDt_last_update();
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
+            assertTrue(dtAfter.isAfter(dtBefore));
         }
     }
 
