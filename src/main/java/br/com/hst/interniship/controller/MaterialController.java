@@ -19,10 +19,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import br.com.hst.interniship.service.MaterialService;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -57,7 +61,7 @@ public class MaterialController {
         log.info("Requisição de Inserção de Material");
 
         try {
-            BaseResponse savedMaterialDTO = materialService.save(materialRequestDTO);
+            BaseResponse savedMaterialDTO = materialService.insertMaterial(materialRequestDTO);
             savedMaterialDTO.setRequestId(materialRequestDTO.requestId());
 
             return ResponseEntity.status(savedMaterialDTO.getHttpStatus()).body(savedMaterialDTO);
@@ -72,15 +76,6 @@ public class MaterialController {
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
-        } catch (Exception exception) {
-            log.error("Erro inesperado ao inserir material: {}", exception.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    materialRequestDTO.requestId(),
-                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
-                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
-                    null,
-                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
-            ));
         }
     }
 
@@ -95,51 +90,29 @@ public class MaterialController {
             @ApiResponse(responseCode = "403", description = "O usuário não possui permissão para realizar consultas."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a consulta.")
     })
-    public ResponseEntity<BaseResponse> getMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialRequestDTO getDTO) {
+    public ResponseEntity<BaseResponse> getMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialGetRequestDTO getDTO) {
         log.info("Requisição GET de Materiais");
-        boolean hasDocument = false;
+
         boolean hasMaterialCode = false;
 
-        if (getDTO.person() != null) {
-            if (getDTO.person().document() != null && !getDTO.person().document().isBlank()) {
-                hasDocument = true;
-            }
-        }
-
-        if (getDTO.material() != null) {
-            if (getDTO.material().materialCode() != null && !getDTO.material().materialCode().isBlank()) {
+        if (getDTO.materialCode() != null) {
+            if (getDTO.materialCode().materialCode() != null && !getDTO.materialCode().materialCode().isBlank()) {
                 hasMaterialCode = true;
             }
         }
 
+
+        List<MaterialModel> materials;
+
         try {
-            List<MaterialModel> materials;
 
-            if (!(hasDocument) && !(hasMaterialCode)) {
-                // nenhum dos dois informado
-                materials = materialService.findAll();
-
-            } else if ((hasDocument) && !(hasMaterialCode)){
-                // só documento
-                materials = materialService.findByDocument(getDTO.person().document());
-
-            } else if (hasDocument) {
-                // documento + materialCode
-                materials = materialService.findByDocumentAndMaterialCode(
-                        getDTO.person().document(),
-                        getDTO.material().materialCode());
-
+            if (hasMaterialCode) {
+                log.warn("ENTREI EM HAS DOCUMENT E MATERIAL CODE");
+                materials = materialService.findByDocumentAndMaterialCode(getDTO);
             } else {
-                // caiu aqui = materialCode informado mas sem document
-                return ResponseEntity.badRequest().body(new BaseResponse(
-                        getDTO.requestId(),
-                        OperationCode.INVALID_RequestValue.getCode(),
-                        "Não é permitido informar materialCode sem informar document",
-                        getDTO,
-                        OperationCode.INVALID_RequestValue.getHttpStatus()
-                ));
+                log.warn("ENTREI EM HAS DOCUMENT E NÃO MATERIAL CODE");
+                materials = materialService.findByDocument(getDTO.person().document());
             }
-
 
             if (materials.isEmpty()) {
                 return ResponseEntity.ok(new BaseResponse(
@@ -197,7 +170,7 @@ public class MaterialController {
     public ResponseEntity<BaseResponse> updateMaterialByMaterialCode(@RequestBody @Valid MaterialRequestDTO materialDTO) {
         log.info("Requisição UPDATE de Material para documento {}", materialDTO.person().document());
         try {
-            BaseResponse response = materialService.update(materialDTO.person().document(), materialDTO);
+            BaseResponse response = materialService.updateMaterial(materialDTO.person().document(), materialDTO);
             return ResponseEntity.status(response.getHttpStatus()).body(response);
 
         } catch (ResponseStatusException responseStatusException) {
@@ -231,7 +204,7 @@ public class MaterialController {
             @ApiResponse(responseCode = "404", description = "Material não encontrado pelo código informado."),
             @ApiResponse(responseCode = "500", description = "Erro interno ao processar a exclusão do Material.")
     })
-    public ResponseEntity<BaseResponse> deleteMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialRequestDTO deleteDTO) {
+    public ResponseEntity<BaseResponse> deleteMaterialByDocumentAndMaterialCode(@RequestBody @Valid MaterialDeleteDTO deleteDTO) {
         log.info("Requisição DELETE de Material para o documento {}", deleteDTO.person().document());
 
         try {
@@ -248,17 +221,61 @@ public class MaterialController {
             );
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(erro);
 
-        } catch (Exception exception) {
-            log.error("Erro inesperado ao deletar material: {}", exception.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    deleteDTO.requestId(),
-                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
-                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
-                    null,
-                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
-            ));
         }
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
+        String idRequest = null;
+
+        Object target = ex.getBindingResult().getTarget();
+        if (target instanceof MaterialGetRequestDTO dto) {
+            idRequest = dto.requestId();
+        }
+
+        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
+
+        boolean size = fieldErrors.stream()
+                .anyMatch(error -> "Size".equalsIgnoreCase(error.getCode()));
+
+        boolean notblank = fieldErrors.stream()
+                .anyMatch(error -> "NotBlank".equalsIgnoreCase(error.getCode())
+                        || "NotNull".equalsIgnoreCase(error.getCode()));
+
+        boolean pattern = fieldErrors.stream()
+                .anyMatch(error -> "Pattern".equalsIgnoreCase(error.getCode()));
+
+        OperationCode operationCode;
+        if (notblank) {
+            operationCode = OperationCode.ARGUMENT_NullOrEmpty;
+        } else if (size) {
+            operationCode = OperationCode.VARIABLE_MAX_CHARACTER;
+        } else if (pattern) {
+            operationCode = OperationCode.INVALID_RequestValue;
+        } else {
+            operationCode = OperationCode.INVALID_RequestValue;
+        }
+
+        String errorMessage = fieldErrors.stream()
+                .map(FieldError::getDefaultMessage)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("; " + System.lineSeparator()));
+
+        if (errorMessage.isBlank()) {
+            errorMessage = "Erro de validação no modelo";
+        }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new BaseResponse(
+                        idRequest,
+                        operationCode.getCode(),
+                        errorMessage,
+                        null,
+                        operationCode.getHttpStatus()
+                ));
+    }
+
+
 
 
 }

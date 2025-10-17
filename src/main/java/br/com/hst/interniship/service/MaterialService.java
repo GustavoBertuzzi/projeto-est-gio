@@ -3,12 +3,17 @@ package br.com.hst.interniship.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialDTO;
+import br.com.hst.interniship.model.dto.materialDTO.MaterialDeleteDTO;
+import br.com.hst.interniship.model.dto.materialDTO.MaterialGetRequestDTO;
 import br.com.hst.interniship.model.dto.materialDTO.MaterialRequestDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
@@ -17,11 +22,16 @@ import br.com.hst.interniship.repository.Study_HoursRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import br.com.hst.interniship.model.MaterialModel;
 import br.com.hst.interniship.repository.MaterialRepository;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @Service
 public class MaterialService {
@@ -35,14 +45,18 @@ public class MaterialService {
     @Autowired
     AuditoryProducer auditoryProducer;
 
+
     private static final Logger log = LoggerFactory.getLogger(MaterialService.class);
 
+    public MaterialService(PersonRepository personRepository, MaterialRepository materialRepository, Study_HoursRepository studyHoursRepository, AuditoryProducer auditoryProducer) {
+    }
 
 
-    public BaseResponse save(MaterialRequestDTO materialRequestDTO) {
-        //iNicia com um baseResponse base (assumindo que o material já existe)
-        PersonModel person = personRepository.findByDocument(materialRequestDTO.person().document()).orElse(null);
-        if (person == null) {
+    public BaseResponse insertMaterial(MaterialRequestDTO materialRequestDTO) {
+
+        Optional<PersonModel> personOptional = personRepository.findByDocument(materialRequestDTO.person().document());
+
+        if (personOptional.isEmpty()) {
             return new BaseResponse(
                     materialRequestDTO.requestId(),
                     OperationCode.PERSON_NotFound.getCode(),
@@ -52,8 +66,8 @@ public class MaterialService {
             );
         }
 
-        PersonModel personModel = personRepository.findByDocument(materialRequestDTO.person().document()).orElseThrow();
-        Long idPerson = personModel.getIdPerson();
+
+        Long idPerson = personOptional.get().getIdPerson();
 
         if (materialRepository.existsByMaterialCodeAndIdPerson(materialRequestDTO.material().materialCode(), idPerson)) {
             return new BaseResponse(
@@ -61,7 +75,7 @@ public class MaterialService {
                     OperationCode.MATERIAL_StillRelated.getCode(),
                     OperationCode.MATERIAL_StillRelated.getDescription(),
                     null,
-                    OperationCode.MATERIAL_AlreadyExists.getHttpStatus()
+                    OperationCode.MATERIAL_StillRelated.getHttpStatus()
             );
         }
 
@@ -102,6 +116,7 @@ public class MaterialService {
     }
 
 
+
     public List<MaterialModel> findByDocument(String document) {
         if (!personRepository.existsByDocument(document)) {
             return Collections.emptyList();
@@ -115,18 +130,35 @@ public class MaterialService {
     }
 
 
-    public List<MaterialModel> findByDocumentAndMaterialCode(String document, String materialCode) {
-        PersonModel person = personRepository.findByDocument(document)
-                .orElseThrow(() -> new RuntimeException("Pessoa não encontrada para documento: " + document));
+    public List<MaterialModel> findByDocumentAndMaterialCode(MaterialGetRequestDTO getDTO) {
+        PersonModel person = personRepository.findByDocument(getDTO.person().document())
+                .orElse(null);
 
-        Optional<MaterialModel> optionalMaterial = materialRepository.findByIdPersonAndMaterialCode(
-                person.getIdPerson(), materialCode
-        );
-        return optionalMaterial.map(List::of).orElseGet(Collections::emptyList);
+        if (person == null) {
+            return Collections.emptyList();
+        }
+
+        Optional<MaterialModel> material = materialRepository
+                .findByDocumentAndMaterialCode(person.getDocument(), getDTO.materialCode().materialCode());
+
+        return material.map(List::of).orElse(Collections.emptyList());
     }
 
 
-    public BaseResponse deleteMaterial(MaterialRequestDTO deleteDTO) {
+
+
+    public BaseResponse deleteMaterial(MaterialDeleteDTO deleteDTO) {
+
+        /*if (deleteDTO.person() == null || deleteDTO.person().document() == null || deleteDTO.person().document().isBlank()) {
+            return new BaseResponse(
+                    deleteDTO.requestId(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription() + ": Documento não pode ser nulo ou vazio",
+                    null,
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+            );
+        }*/
+
 
         //Verifica a validade do docmunto
         PersonModel personModel = personRepository.findByDocument(deleteDTO.person().document()).orElse(null);
@@ -141,7 +173,7 @@ public class MaterialService {
         }
 
         // Exclusão via DOCUMENT
-        if (deleteDTO.material().materialCode() == null || deleteDTO.material().materialCode().isBlank()) {
+        if (deleteDTO.materialCode().materialCode() == null || deleteDTO.materialCode().materialCode().isEmpty() || deleteDTO.materialCode().materialCode().isBlank()) {
 
             List<MaterialModel> materiais = materialRepository.findByIdPerson(personModel.getIdPerson());
 
@@ -178,7 +210,7 @@ public class MaterialService {
             );
         } else {
             //EXCLUSÃO VIA DOCUMENT & MATERIALCODE
-            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), deleteDTO.material().materialCode()).orElse(null);
+            MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), deleteDTO.materialCode().materialCode()).orElse(null);
             if (material == null) {
                 return new BaseResponse(
                         deleteDTO.requestId(),
@@ -225,7 +257,7 @@ public class MaterialService {
 
 
 
-    public BaseResponse update(String document, MaterialRequestDTO materialDTOUpdated) {
+    public BaseResponse updateMaterial(String document, MaterialRequestDTO materialDTOUpdated) {
         if (!personRepository.existsByDocument(document)) {
             return new BaseResponse(
                     materialDTOUpdated.requestId(),
@@ -331,9 +363,13 @@ public class MaterialService {
     //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE DTO PARA ENTIDADE
     private MaterialModel convertToEntity(MaterialDTO materialDTO) {
         return new MaterialModel(
+                materialDTO.idMaterial(),
+                materialDTO.idPerson(),
                 materialDTO.materialCode(),
                 materialDTO.materialName(),
-                materialDTO.source()
+                materialDTO.source(),
+                materialDTO.dtStart(),
+                materialDTO.dtEnd()
         );
     }
 
@@ -350,8 +386,36 @@ public class MaterialService {
         );
     }
 
-    public void save(MaterialModel materialModel) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
+        String idRequest = null;
+        if (ex.getBindingResult().getTarget() instanceof MaterialDeleteDTO materialRequestDTO) {
+            idRequest = materialRequestDTO.requestId();
+        }
 
+        String errorMessage = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .sorted(Comparator
+                        .comparing(FieldError::getField)
+                        .thenComparing(FieldError::getCode)
+                        .thenComparing(FieldError::getDefaultMessage))
+                .map(FieldError::getDefaultMessage)
+                .collect(Collectors.joining("; " + System.lineSeparator()));
+
+        if (errorMessage.isEmpty()) {
+            errorMessage ="Erro de validação no modelo";
+        }
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new BaseResponse(
+                        idRequest,
+                        OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                        errorMessage,
+                        null,
+                        OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+                ));
     }
+
 }
 

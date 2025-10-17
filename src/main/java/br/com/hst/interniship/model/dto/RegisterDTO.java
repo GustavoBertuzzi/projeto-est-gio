@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterDTO(
-        @Schema(description = "Requisição de ID presente nas requisições de register", example = "Java-010 ou null")
+        @Schema(description = "Requisição de ID presente nas requisições de login", example = "Java-010 ou null")
         @NotBlank(message = "requestId não pode ser vazio")
         @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
         @Valid
@@ -24,6 +24,7 @@ public record RegisterDTO(
 
         @Column(nullable = false)
         @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+        @NotBlank(message = "Senha é obrigatória")
         @Schema(description = "Senha relacionada ao Login para autenticação")
         String password
 

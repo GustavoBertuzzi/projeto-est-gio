@@ -9,5 +9,5 @@ public class EstagioEmissorTrProjectApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(EstagioEmissorTrProjectApplication.class, args);
 	}
-
+	// ORGANIZAR E SIMPLIFICAR OS CONTROLLERS
 }

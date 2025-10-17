@@ -27,17 +27,17 @@ public class MaterialModel {
     @Column(name = "id_person")
     private Long idPerson;
 
-    @NotBlank(message = "Código do material não pode ser vazio")
+    @NotBlank(message = "Código do material não pode ser vazio ou nulo")
     @Size(max = 3, message = "Código do material deve ter no máximo 3 caracteres")
     @Column(name = "material_code")
     private String materialCode;
 
-    @NotBlank(message = "Nome do material não pode ser vazio")
+    @NotBlank(message = "Nome do material não pode ser vazio ou nulo")
     @Size(max = 50, message = "Nome do material deve ter no máximo 50 caracteres")
     @Column(name = "material_name")
     private String materialName;
 
-    @NotBlank(message = "Não pode ser vazio")
+    @NotBlank(message = "Fonte do Material não pode ser nulo ou vazio")
     @Column(name = "source")
     private String source;
 
@@ -51,8 +51,9 @@ public class MaterialModel {
     @JsonManagedReference
     private List<Study_HoursModel> studyHoursModelList;
 
-    public MaterialModel(String materialCode,
-                         String materialName, String source) {
+    public MaterialModel(Long idMaterial, Long idPerson, String materialCode,
+                         String materialName, String source, LocalDate dtStart,
+                         LocalDate dtEnd) {
         this.idMaterial = idMaterial;
         this.idPerson = idPerson;
         this.materialCode = materialCode;

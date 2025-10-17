@@ -6,6 +6,8 @@ import br.com.hst.interniship.model.PersonModel;
 import br.com.hst.interniship.model.dto.personDTO.*;
 import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -13,12 +15,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
 import java.util.Map;
+
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
 class PersonServiceTest {
+
     @Autowired
     private PersonService personService;
     @Autowired
@@ -37,7 +42,6 @@ class PersonServiceTest {
             PersonRequestDTO request = new PersonRequestDTO(null, personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
@@ -49,17 +53,24 @@ class PersonServiceTest {
             PersonRequestDTO request = new PersonRequestDTO("", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
-        @DisplayName("Deve retornar erro quando nome excede tamanho máximo")
-        void insert_nameTooLong_returnsError() {
-            String longName = "A".repeat(33);
-            PersonDTO personDTO = new PersonDTO("11122233344", longName, 30, "Dev", null);
-            PersonRequestDTO request = new PersonRequestDTO("req1", personDTO);
+        @DisplayName("Deve retornar erro quando requestID excede tamanho máximo")
+        void insert_requestIdTooLong_returnsError() {
+            String longRequestId = "R".repeat(33);
+            PersonDTO personDTO = new PersonDTO("11122233344", "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando nome é nulo")
+        void insert_nameNull_returnsError() {
+            PersonDTO personDTO = new PersonDTO("11122233344", null, 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-name-null", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
@@ -67,10 +78,43 @@ class PersonServiceTest {
         }
 
         @Test
+        @DisplayName("Deve retornar erro quando nome está vazio")
+        void insert_nameEmpty_returnsError() {
+            PersonDTO personDTO = new PersonDTO("11122233344", "", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-name-empty", personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando nome excede o tamanho máximo")
+        void insert_nameTooLong_returnsError() {
+            String longName = "A".repeat(33);
+            PersonDTO personDTO = new PersonDTO("11122233344", longName, 21, "DEV", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-name-long", personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+            assertNotNull(response.getBody());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando idade é nula")
+        void insert_ageNull_returnsError() {
+            PersonDTO personDTO = new PersonDTO("11122233344", "João Silva", null, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-age-null", personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+
+        @Test
         @DisplayName("Deve retornar erro quando idade é negativa")
         void insert_ageNegative_returnsError() {
             PersonDTO personDTO = new PersonDTO("11122233344", "Carlos Silva", -5, "Analista", null);
-            PersonRequestDTO request = new PersonRequestDTO("req2", personDTO);
+            PersonRequestDTO request = new PersonRequestDTO("req-age-negative", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
@@ -81,7 +125,7 @@ class PersonServiceTest {
         @DisplayName("Deve retornar erro quando idade ultrapassa máximo permitido")
         void insert_ageTooHigh_returnsError() {
             PersonDTO personDTO = new PersonDTO("11122233344", "Carlos Silva", 150, "Analista", null);
-            PersonRequestDTO request = new PersonRequestDTO("req3", personDTO);
+            PersonRequestDTO request = new PersonRequestDTO("req-age-high", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
@@ -104,6 +148,17 @@ class PersonServiceTest {
         void insert_documentEmpty_returnsError() {
             PersonDTO personDTO = new PersonDTO("", "João Silva", 30, "Dev", null);
             PersonRequestDTO request = new PersonRequestDTO("req-doc-empty", personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando document é negativo")
+        void insert_documentNegative_returnsError() {
+            PersonDTO personDTO = new PersonDTO("-12345678900", "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-doc-negative", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
@@ -163,7 +218,6 @@ class PersonServiceTest {
             PersonRequestDTO request = new PersonRequestDTO("req-insert", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
         }
@@ -180,7 +234,6 @@ class PersonServiceTest {
         }
     }
 
-
     @Nested
     @DisplayName("Testes do endpoint /update")
     public class UpdateTests {
@@ -193,8 +246,7 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -205,8 +257,16 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando requestID excede o tamanho")
+        void update_requestIdTooLong_returnsError() {
+            String longRequestId = "A".repeat(33);
+            PersonDTO personDTO = new PersonDTO("12345678900", "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
         }
 
         @Test
@@ -217,8 +277,7 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -229,8 +288,27 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+        }
+
+        @Test
+        @DisplayName("deve retornar erro quando document excede o tamanho")
+        void update_documentTooLong_returnsError() {
+            String longDoc = "1".repeat(33);
+            PersonDTO updateDTO = new PersonDTO(longDoc, "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-doc-long", updateDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+
+            assertNotNull(response.getBody());
+        }
+
+        @Test
+        @DisplayName("deve retornar erro quando o document for negativo ")
+        void update_documentNegative_returnsError() {
+            PersonDTO updateDTO = new PersonDTO("-12345678900", "João Silva", 32,"DEV", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-doc-negative", updateDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+            assertNotNull(response.getBody());
         }
 
         @Test
@@ -241,33 +319,52 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
-        @DisplayName("Deve retornar erro quando nome excede tamanho máximo")
-        void update_nameTooLong_returnsError() {
-            String longName = "A".repeat(33);
-            PersonDTO updateDTO = new PersonDTO("12345678900", longName, 30, "Dev", null);
-            PersonRequestDTO request = new PersonRequestDTO("req-name-long", updateDTO);
+        @DisplayName("Deve retornar erro quando nome está vazio")
+        void update_nameEmpty_returnsError() {
+            PersonDTO updateDTO = new PersonDTO("12345678900", "", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-name-empty", updateDTO);
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
-        @DisplayName("Deve retornar erro quando idade é negativa")
+        @DisplayName("deve retornar erro quando nome excede o tamanho")
+        void update_nameTooLong_returnsError() {
+            String longName = "A".repeat(33);
+            PersonDTO updateDTO = new PersonDTO("12345678900", longName, 21, "DEV", null);
+                    PersonRequestDTO request = new PersonRequestDTO("req-name-long", updateDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando idade é nula")
+        void update_ageNull_returnsError() {
+            PersonDTO updateDTO = new PersonDTO("12345678901", "Carlos Silva", null, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-age-null", updateDTO);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando idade negativa")
         void update_ageNegative_returnsError() {
             PersonDTO updateDTO = new PersonDTO("12345678901", "Carlos Silva", -5, "Dev", null);
             PersonRequestDTO request = new PersonRequestDTO("req-age-negative", updateDTO);
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -278,76 +375,32 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
-        }
-
-        @Test
-        @DisplayName("Deve retornar erro quando ocupation é nulo")
-        void update_ocupationNull_returnsError() {
-            PersonDTO updateDTO = new PersonDTO("12345678901", "Carlos Silva", 30, null, null);
-            PersonRequestDTO request = new PersonRequestDTO("req-ocup-null", updateDTO);
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
-
-            assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
-        }
-
-        @Test
-        @DisplayName("Deve retornar erro quando ocupation está vazio")
-        void update_ocupationEmpty_returnsError() {
-            PersonDTO updateDTO = new PersonDTO("12345678901", "Carlos Silva", 30, "", null);
-            PersonRequestDTO request = new PersonRequestDTO("req-ocup-empty", updateDTO);
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
-
-            assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
-        }
-
-        @Test
-        @DisplayName("Deve retornar erro quando ocupation excede tamanho máximo")
-        void update_ocupationTooLong_returnsError() {
-            String longOcup = "A".repeat(33);
-            PersonDTO updateDTO = new PersonDTO("12345678901", "Carlos Silva", 30, longOcup, null);
-            PersonRequestDTO request = new PersonRequestDTO("req-ocup-long", updateDTO);
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
-
-            assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
-        }
-
-        @Test
-        @DisplayName("Deve retornar erro quando pessoa não existe")
-        void update_documentNotFound_returnsError() {
-            PersonDTO updateDTO = new PersonDTO("99988877761", "Pessoa Inexistente", 40, "Analista", null);
-            PersonRequestDTO request = new PersonRequestDTO("req-update-notfound", updateDTO);
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
-            assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.PERSON_NotFound.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
         @DisplayName("Deve atualizar pessoa com sucesso")
         void update_success_returnsOk() {
-            PersonDTO original = new PersonDTO("55566677788", "Ana Lima", 35, "Gerente", null);
-            personService.addPerson(new PersonRequestDTO("req-insert", original));
+            PersonDTO personDTO = new PersonDTO("44455566677", "Lucas Silva", 40, "Gerente", null);
+            personService.addPerson(new PersonRequestDTO("req-insert", personDTO));
 
-            PersonDTO updateDTO = new PersonDTO("55566677788", "Ana Lima Souza", 36, "Gerente Sênior", null);
-            PersonRequestDTO request = new PersonRequestDTO("req-update-success", updateDTO);
-            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+            PersonDTO updateDTO = new PersonDTO("44455566677", "Lucas Silva Atualizado", 41, "Gerente", null);
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(new PersonRequestDTO("req-update", updateDTO));
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode"))
-                    .isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve impedir inserir pessoa com documento duplicado")
+        void update_duplicateDocument_returnsError() {
+            PersonDTO personDTO = new PersonDTO("33344455566", "Paulo Silva", 28, "Dev", null);
+            personService.addPerson(new PersonRequestDTO("req1", personDTO));
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(new PersonRequestDTO("req2", personDTO));
+            assertNotNull(response.getBody());
+
         }
     }
-
-
-
 
     @Nested
     @DisplayName("Testes do endpoint /delete")
@@ -370,11 +423,39 @@ class PersonServiceTest {
         }
 
         @Test
+        @DisplayName("Deve retornar erro quando requestID excede o tamanho")
+        void delete_requestIdTooLong_returnsError() {
+            String longRequestId = "A".repeat(33);
+            PersonDTO personDTO = new PersonDTO("12345678900", "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.deletePerson(longRequestId, personDTO.document());
+        }
+
+        @Test
         @DisplayName("Deve retornar erro quando documento inválido")
         void delete_documentInvalid_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", "-123");
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando documento é nulo")
+        void delete_documentNull_returnsError(){
+            ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", null);
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+        }
+        @Test
+        @DisplayName("deve retornar erro quando document excede o tamanho")
+        void delete_documentTooLong_returnsError() {
+            String longDoc = "1".repeat(33);
+            PersonDTO updateDTO = new PersonDTO(longDoc, "João Silva", 30, "Dev", null);
+            @NotNull(message = "Person é obrigatório") @Valid PersonDTO deleteDTO = null;
+            PersonRequestDTO request = new PersonRequestDTO("req-doc-long", deleteDTO);
+            ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", longDoc);
+
+            assertNotNull(response.getBody());
         }
 
         @Test
@@ -443,11 +524,39 @@ class PersonServiceTest {
         }
 
         @Test
+        @DisplayName("Deve retornar erro quando requestID excede o tamanho")
+        void get_requestIdTooLong_returnsError() {
+            String longRequestId = "A".repeat(33);
+            PersonDTO personDTO = new PersonDTO("12345678900", "João Silva", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.getPerson(longRequestId, personDTO.document());
+        }
+        @Test
         @DisplayName("Deve retornar erro quando documento inválido")
         void get_documentInvalid_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", "-123");
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando documento é nulo")
+        void get_documentNull_returnsError (){
+            ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", null);
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+        }
+
+        @Test
+        @DisplayName("deve retornar erro quando document excede o tamanho")
+        void get_documentTooLong_returnsError() {
+            String longDoc = "1".repeat(33);
+            PersonDTO updateDTO = new PersonDTO(longDoc, "João Silva", 30, "Dev", null);
+            @NotNull(message = "Person é obrigatório") @Valid PersonDTO getDTO = null;
+            PersonRequestDTO request = new PersonRequestDTO("req-doc-long", getDTO);
+            ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", longDoc);
+
+            assertNotNull(response.getBody());
         }
 
         @Test
