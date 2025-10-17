@@ -2,6 +2,7 @@ package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.AccessModel;
+import br.com.hst.interniship.model.dto.LoginResponseDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.AccessRepository;
@@ -17,7 +18,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,8 +31,6 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/access")
@@ -61,7 +59,7 @@ public class AccessAuthController {
 
             RabbitMQDTO dataDTO = new RabbitMQDTO(
                     data.login(),
-                    data.requestId(),
+                    data.requestID(),
                     Map.of("login", data.login()),
                     Map.of("status", "Sucesso na requisição de Login"),
                     LocalDateTime.now()
@@ -69,15 +67,13 @@ public class AccessAuthController {
 
             try {
                 auditoryProducer.sendAuditory(dataDTO);
-                log.warn("Enviando mensagem com sucesso de Login para RabbitMQ");
+                log.warn("Enviando mensagem com sucesso de Login para RabbitMQ (Access)");
             } catch (Exception exception) {
-                log.warn("Falha ao enviar mensagem de Login para RabbitMQ: {}", exception.getMessage());
+                log.warn("Falha ao enviar mensagem de Login para RabbitMQ (Access): {}", exception.getMessage());
             }
 
-            log.info("Login realizado para o usuário {}", data.login());
-
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     OperationCode.SUCCESSFUL_Operation.getDescription(),
                     token,
@@ -86,7 +82,7 @@ public class AccessAuthController {
 
         } catch (UsernameNotFoundException e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.LOGIN_NotFound.getCode(),
                     OperationCode.LOGIN_NotFound.getDescription(),
                     null,
@@ -94,7 +90,7 @@ public class AccessAuthController {
             );
         } catch (BadCredentialsException e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.INVALID_Credentials.getCode(),
                     OperationCode.INVALID_Credentials.getDescription(),
                     null,
@@ -102,7 +98,7 @@ public class AccessAuthController {
             );
         } catch (Exception e) {
             return new BaseResponse(
-                    data.requestId(),
+                    data.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
                     null,
@@ -114,52 +110,53 @@ public class AccessAuthController {
     @PostMapping("/register")
     public BaseResponse register(@RequestBody @Valid RegisterDTO data) {
 
-            if (accessRepository.findByLogin(data.login()).isPresent()) {
-                return new BaseResponse(
-                        data.requestId(),
-                        OperationCode.LOGIN_AlreadyExists.getCode(),
-                        OperationCode.LOGIN_AlreadyExists.getDescription(),
-                        data,
-                        OperationCode.LOGIN_AlreadyExists.getHttpStatus()
-                );
-            }
-
-            String rawPassword = new StringBuilder(data.login()).append(data.password()).toString();
-            String encryptedPassword = new BCryptPasswordEncoder().encode(rawPassword);
-
-            AccessModel newAccessModel = AccessModel.builder()
-                    .login(data.login())
-                    .password(encryptedPassword)
-                    .build();
-
-            accessRepository.save(newAccessModel);
-
-            RabbitMQDTO registerDTO = new RabbitMQDTO(
-                    newAccessModel.getLogin(),
-                    data.requestId(),
-                    Map.of("register", newAccessModel.getLogin()),
-                    Map.of("status", "Sucesso na requisição de Registro"),
-                    LocalDateTime.now()
-            );
-
-            try {
-                auditoryProducer.sendAuditory(registerDTO);
-                log.warn("Enviando mensagem com sucesso de Registro para RabbitMQ (Access)");
-            } catch (Exception exception) {
-                log.warn("Falha ao enviar mensagem de Registro para RabbitMQ (Access): {}", exception.getMessage());
-            }
-
-
-            log.warn("Cadastro efetuado para o usuário {}", newAccessModel.toString());
-            log.warn("Cadastro realizado com sucesso!");
-
+        if (accessRepository.findByLogin(data.login()).isPresent()) {
             return new BaseResponse(
-                    data.requestId(),
-                    OperationCode.SUCCESSFUL_Operation.getCode(),
-                    OperationCode.SUCCESSFUL_Operation.getDescription(),
-                    null,
-                    OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+                    data.requestID(),
+                    OperationCode.LOGIN_AlreadyExists.getCode(),
+                    OperationCode.LOGIN_AlreadyExists.getDescription(),
+                    data,
+                    OperationCode.LOGIN_AlreadyExists.getHttpStatus()
             );
+        }
+
+        String rawPassword = new StringBuilder(data.login()).append(data.password()).toString();
+        String encryptedPassword = new BCryptPasswordEncoder().encode(rawPassword);
+
+        AccessModel newAccessModel = AccessModel.builder()
+                .login(data.login())
+                .password(encryptedPassword)
+                .requestID(data.requestID())
+                .build();
+
+        accessRepository.save(newAccessModel);
+
+        RabbitMQDTO registerDTO = new RabbitMQDTO(
+                newAccessModel.getLogin(),
+                data.requestID(),
+                Map.of("register", newAccessModel.getLogin()),
+                Map.of("status", "Sucesso na requisição de Registro"),
+                LocalDateTime.now()
+        );
+
+        try {
+            auditoryProducer.sendAuditory(registerDTO);
+            log.warn("Enviando mensagem com sucesso de Registro para RabbitMQ (Access)");
+        } catch (Exception exception) {
+            log.warn("Falha ao enviar mensagem de Registro para RabbitMQ (Access): {}", exception.getMessage());
+        }
+
+
+        log.warn("Cadastro efetuado para o usuário {}", newAccessModel.toString());
+        log.warn("Cadastro realizado com sucesso!");
+
+        return new BaseResponse(
+                data.requestID(),
+                OperationCode.SUCCESSFUL_Operation.getCode(),
+                OperationCode.SUCCESSFUL_Operation.getDescription(),
+                null,
+                OperationCode.SUCCESSFUL_Operation.getHttpStatus()
+        );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -167,34 +164,6 @@ public class AccessAuthController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body("Erro no formato JSON. Verifique se todos os campos obrigatórios estão presentes: name, document, ocupation, age. " +
                         "Exemplo: {\"login\":\"usuario@email.com\",\"password\":\"hU37FKc802F\"");
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
-        String idRequest = null;
-        if (ex.getBindingResult().getTarget() instanceof RegisterDTO registerDTO) {
-            idRequest = registerDTO.requestId();
-        }
-
-        String errorMessage = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error -> error.getDefaultMessage())
-                .collect(Collectors.joining("; "));
-
-        if (errorMessage.isEmpty()) {
-           errorMessage = "Erro de validação";
-        }
-
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new BaseResponse(
-                        idRequest,
-                        OperationCode.ARGUMENT_NullOrEmpty.getCode(),
-                        errorMessage,
-                        null,
-                        OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
-                ));
     }
 
 }

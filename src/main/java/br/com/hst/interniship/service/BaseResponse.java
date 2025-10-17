@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @Setter
 public class BaseResponse {
-    private String requestId;
+    private String requestID;
     private String operationCode;
     private String returnDescription;
     private Object responseObject;

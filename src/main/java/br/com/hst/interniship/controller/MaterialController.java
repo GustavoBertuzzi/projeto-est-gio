@@ -62,13 +62,13 @@ public class MaterialController {
 
         try {
             BaseResponse savedMaterialDTO = materialService.insertMaterial(materialRequestDTO);
-            savedMaterialDTO.setRequestId(materialRequestDTO.requestId());
+            savedMaterialDTO.setRequestID(materialRequestDTO.requestID());
 
             return ResponseEntity.status(savedMaterialDTO.getHttpStatus()).body(savedMaterialDTO);
 
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
-                    materialRequestDTO.requestId(),
+                    materialRequestDTO.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription() + ": Erro ao processar MATERIAL INSERT",
                     null,
@@ -116,7 +116,7 @@ public class MaterialController {
 
             if (materials.isEmpty()) {
                 return ResponseEntity.ok(new BaseResponse(
-                        getDTO.requestId(),
+                        getDTO.requestID(),
                         OperationCode.MATERIAL_NotFound.getCode(),
                         OperationCode.MATERIAL_NotFound.getDescription(),
                         materials,
@@ -125,7 +125,7 @@ public class MaterialController {
             }
 
             return ResponseEntity.ok(new BaseResponse(
-                    getDTO.requestId(),
+                    getDTO.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     OperationCode.SUCCESSFUL_Operation.getDescription(),
                     materials,
@@ -135,7 +135,7 @@ public class MaterialController {
         } catch (ResponseStatusException responseStatusException) {
             log.warn("Catch -> ResponseStatusException em Material Controller / Get");
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(new BaseResponse(
-                    getDTO.requestId(),
+                    getDTO.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     responseStatusException.getReason(),
                     null,
@@ -144,7 +144,7 @@ public class MaterialController {
         } catch (Exception exception) {
             log.error("Catch -> Exception em Material Controller / Get: ", exception);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    getDTO.requestId(),
+                    getDTO.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription(),
                     null,
@@ -175,7 +175,7 @@ public class MaterialController {
 
         } catch (ResponseStatusException responseStatusException) {
             return ResponseEntity.status(responseStatusException.getStatusCode()).body(new BaseResponse(
-                    materialDTO.requestId(),
+                    materialDTO.requestID(),
                     responseStatusException.getStatusCode().toString(),
                     responseStatusException.getReason() + ": Erro ao processar MATERIAL UPDATE",
                     null,
@@ -184,7 +184,7 @@ public class MaterialController {
         } catch (Exception exception) {
             log.error("Erro inesperado ao atualizar material: {}", exception.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new BaseResponse(
-                    materialDTO.requestId(),
+                    materialDTO.requestID(),
                     OperationCode.ARGUMENT_NullOrEmpty.getCode(),
                     OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
@@ -213,7 +213,7 @@ public class MaterialController {
 
         } catch (ResponseStatusException responseStatusException) {
             BaseResponse erro = new BaseResponse(
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     OperationCode.INTERNAL_ServerError.getCode(),
                     OperationCode.INTERNAL_ServerError.getDescription() + ": Erro ao processar MATERIAL DELETE",
                     null,
@@ -230,7 +230,11 @@ public class MaterialController {
 
         Object target = ex.getBindingResult().getTarget();
         if (target instanceof MaterialGetRequestDTO dto) {
-            idRequest = dto.requestId();
+            idRequest = dto.requestID();
+        } else if (target instanceof MaterialDeleteDTO dto) {
+            idRequest = dto.requestID();
+        } else if (target instanceof MaterialRequestDTO dto) {
+            idRequest = dto.requestID();
         }
 
         List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();

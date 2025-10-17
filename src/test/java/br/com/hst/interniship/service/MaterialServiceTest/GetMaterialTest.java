@@ -200,7 +200,7 @@ public class GetMaterialTest {
 
     //getMaterial_RequestIdIsNull()
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId for nulo")
+    @DisplayName("Deve retornar Failure quando o requestID for nulo")
     void getMaterial_RequestIdIsNull_returnFailure() throws Exception {
 
         MaterialGetRequestDTO dto = new MaterialGetRequestDTO(
@@ -216,7 +216,7 @@ public class GetMaterialTest {
 
     //getMaterial_RequestIdIsEmpty()
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId estiver vazio")
+    @DisplayName("Deve retornar Failure quando o requestID estiver vazio")
     void getMaterial_RequestIdIsEmpty_returnFailure() throws Exception {
 
         MaterialGetRequestDTO dto = new MaterialGetRequestDTO(

@@ -1,5 +1,6 @@
 package br.com.hst.interniship.service;
 
+import br.com.hst.interniship.model.AccessModel;
 import br.com.hst.interniship.repository.AccessRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
@@ -27,6 +28,11 @@ public class AuthService implements UserDetailsService {
         return accessRepository.findByLogin(login).orElseThrow(
                 () -> new UsernameNotFoundException("Usuario nao encontrado com o LOGIN: " + login)
         );
+    }
+
+    public AccessModel findByRequestID(String requestID) {
+        return accessRepository.findByRequestID(requestID)
+                .orElseThrow(() -> new RuntimeException("RequestId não encontrado: " + requestID));
     }
 
 }

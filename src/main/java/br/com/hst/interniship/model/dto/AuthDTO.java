@@ -10,21 +10,20 @@ import jakarta.validation.constraints.Size;
 
 public record AuthDTO(
         @Schema(description = "Requisição de ID presente nas requisições de login", example = "Java-010 ou null")
-        @NotBlank(message = "requestId não pode ser vazio")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
+        @NotBlank(message = "requestID não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
         @Valid
-        String requestId,
+        String requestID,
 
         @NotBlank(message = "O login é obrigatório")
-        @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
-        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
+        @Size(max = 50, message = "login deve ter no máximo 50 caracteres")
+        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "login deve ter apenas letras")
         @Column(name="login", unique = true)
-        @Schema(description = "Login necessário para autenticação")
+        @Schema(description = "login necessário para autenticação")
         String login,
 
         @Column(nullable = false)
         @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-        @NotBlank(message = "Senha é obrigatória")
         @Schema(description = "Senha relacionada ao Login para autenticação")
         String password
 

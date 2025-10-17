@@ -12,9 +12,9 @@ public record RabbitMQDTO (
         String user,
 
         @Schema(description = "Requisição de ID presente nas requisições de material", example = "Java-010 ou null")
-        @NotBlank(message = "requestId não pode ser vazio")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestId só pode conter letras, números, underscore ou hífen")
-        String requestId,
+        @NotBlank(message = "requestID não pode ser vazio")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
+        String requestID,
 
         @Schema(description = "Requisição de Request presente nas requisições de RabbitMQ", example = "materialDTO")
         @NotNull(message = "Request Body em RabbitMQDTO não pode ser vazio/nulo")
