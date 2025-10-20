@@ -1,18 +1,19 @@
 package br.com.hst.interniship.model.dto.personDTO;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.annotation.Nullable;
+import jakarta.validation.constraints.*;
+
+import java.time.LocalDateTime;
 
 public record PersonDTO(
         @NotBlank(message = "Documento é obrigatório")
-        @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
+        @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
+        @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
         String document,
 
         @NotBlank(message = "Nome é obrigatório")
-        @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
+        @Size(max = 32, message = "Nome deve ter no máximo 32 caracteres")
+        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
         String name,
 
         @NotNull(message = "Idade é obrigatória")
@@ -21,6 +22,9 @@ public record PersonDTO(
         Integer age,
 
         @NotBlank(message = "Ocupação é obrigatória")
-        @Size(max = 50, message = "Ocupação deve ter no máximo 50 caracteres")
-        String ocupation
+        @Size(max = 32, message = "Ocupação deve ter no máximo 32 caracteres")
+        String ocupation,
+
+        @Nullable
+        LocalDateTime dt_last_update
 ) {}

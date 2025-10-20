@@ -2,7 +2,6 @@ package br.com.hst.interniship.controller;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.AccessModel;
-import br.com.hst.interniship.model.dto.LoginResponseDTO;
 import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.AccessRepository;

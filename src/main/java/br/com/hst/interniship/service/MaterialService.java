@@ -331,13 +331,9 @@ public class MaterialService {
     //PELO USO DE DTO's NO CRUD MATERIAL, NECESSITA DESTE CONVERSOR DE DTO PARA ENTIDADE
     private MaterialModel convertToEntity(MaterialDTO materialDTO) {
         return new MaterialModel(
-                materialDTO.idMaterial(),
-                materialDTO.idPerson(),
                 materialDTO.materialCode(),
                 materialDTO.materialName(),
-                materialDTO.source(),
-                materialDTO.dtStart(),
-                materialDTO.dtEnd()
+                materialDTO.source()
         );
     }
 
@@ -354,5 +350,8 @@ public class MaterialService {
         );
     }
 
+    public void save(MaterialModel materialModel) {
+
+    }
 }
 
