@@ -10,12 +10,10 @@ import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import br.com.hst.interniship.service.AccessTokenService;
-import br.com.hst.interniship.service.BaseResponse;
 import br.com.hst.interniship.service.MaterialService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -23,26 +21,17 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -50,8 +39,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -166,10 +153,10 @@ public class DeleteMaterialTest {
         assertThat(deletedMaterial.isEmpty()).isTrue();
     }
 
-    //deleteMaterial_MaterialCodeIsNull_returnSuccess()
+    //deleteMaterial_DocumentExistAndMaterialCodeIsNull_returnSuccess()
     @Test
     @DisplayName("Deve retornar sucesso ao deletar todos os materiais da pessoa quando materialCode for nulo")
-    void deleteMaterial_MaterialCodeIsNull_returnSuccess() throws Exception {
+    void deleteMaterial_DocumentExistAndMaterialCodeIsNull_returnSuccess() throws Exception {
 
         MaterialDeleteDTO dto = new MaterialDeleteDTO(
                 "REQ001", new DocumentDTO("123456789"), new MaterialCodeDTO(null));
@@ -206,7 +193,7 @@ public class DeleteMaterialTest {
 
     //deleteMaterial_RequestIdIsNull_returnFailure()
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId for nulo")
+    @DisplayName("Deve retornar Failure quando o requestID for nulo")
     void deleteMaterial_RequestIdIsNull_returnFailure() throws Exception {
         MaterialDeleteDTO dto = new MaterialDeleteDTO(
                 null, new DocumentDTO("123456789"), new MaterialCodeDTO("LUA"));
@@ -225,7 +212,7 @@ public class DeleteMaterialTest {
 
     //deleteMaterial_RequestIdIsEmpty_returnFailure()
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId estiver vazio")
+    @DisplayName("Deve retornar Failure quando o requestID estiver vazio")
     void deleteMaterial_RequestIdIsEmpty_returnFailure() throws Exception {
         MaterialDeleteDTO dto = new MaterialDeleteDTO(
                 " ", new DocumentDTO("123456789"), new MaterialCodeDTO("LUA"));
@@ -242,6 +229,7 @@ public class DeleteMaterialTest {
         assertThat(deletedMaterial.isPresent()).isTrue();
     }
 
+    //deleteMaterial_RequestIdIsInvalid_returnFailure()
     @Test
     void deleteMaterial_RequestIdIsInvalid_returnFailure() throws Exception {
         String request33 = "A".repeat(33);
@@ -338,19 +326,17 @@ public class DeleteMaterialTest {
     //deleteMaterial_MaterialCodeIsInvalid_returnFailure()
     @Test
     void deleteMaterial_DocumentExistsMaterialCodeIsInvalid_returnFailure() throws Exception {
-        String document33 = "A".repeat(33);
+        String code33 = "A".repeat(33);
 
         MaterialDeleteDTO dto = new MaterialDeleteDTO(
-                "REQ001", new DocumentDTO("123456789"), new MaterialCodeDTO(document33));
+                "REQ001", new DocumentDTO("123456789"), new MaterialCodeDTO(code33));
 
         mockMvc.perform(delete("/material/delete")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.MATERIAL_NotFound.getCode()));
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
 
-        List<MaterialModel> deletedMaterial = materialRepository.findByIdPerson(person.getIdPerson());
-        assertThat(deletedMaterial.isEmpty()).isFalse();
     }
 }

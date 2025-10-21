@@ -58,7 +58,7 @@ public class MaterialService {
 
         if (personOptional.isEmpty()) {
             return new BaseResponse(
-                    materialRequestDTO.requestId(),
+                    materialRequestDTO.requestID(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
                     null,
@@ -71,7 +71,7 @@ public class MaterialService {
 
         if (materialRepository.existsByMaterialCodeAndIdPerson(materialRequestDTO.material().materialCode(), idPerson)) {
             return new BaseResponse(
-                    materialRequestDTO.requestId(),
+                    materialRequestDTO.requestID(),
                     OperationCode.MATERIAL_StillRelated.getCode(),
                     OperationCode.MATERIAL_StillRelated.getDescription(),
                     null,
@@ -97,7 +97,7 @@ public class MaterialService {
 
         RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
                 accessModel.getLogin(),
-                materialRequestDTO.requestId(),
+                materialRequestDTO.requestID(),
                 materialDTO,
                 saved,
                 LocalDateTime.now()
@@ -111,7 +111,7 @@ public class MaterialService {
         }
 
 
-        return new BaseResponse(materialRequestDTO.requestId(), OperationCode.SUCCESSFUL_Operation.getCode(),
+        return new BaseResponse(materialRequestDTO.requestID(), OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(), null, OperationCode.SUCCESSFUL_Operation.getHttpStatus());
     }
 
@@ -151,7 +151,7 @@ public class MaterialService {
 
         /*if (deleteDTO.person() == null || deleteDTO.person().document() == null || deleteDTO.person().document().isBlank()) {
             return new BaseResponse(
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     OperationCode.ARGUMENT_NullOrEmpty.getCode(),
                     OperationCode.ARGUMENT_NullOrEmpty.getDescription() + ": Documento não pode ser nulo ou vazio",
                     null,
@@ -159,12 +159,22 @@ public class MaterialService {
             );
         }*/
 
+        if (deleteDTO.materialCode() != null && deleteDTO.materialCode().materialCode() != null
+                && deleteDTO.materialCode().materialCode().length() > 3) {
+            return new BaseResponse(
+                    deleteDTO.requestID(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getDescription(),
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus()
+            );
+        }
 
         //Verifica a validade do docmunto
         PersonModel personModel = personRepository.findByDocument(deleteDTO.person().document()).orElse(null);
         if (personModel == null) {
             return new BaseResponse(
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
                     null,
@@ -178,7 +188,7 @@ public class MaterialService {
             List<MaterialModel> materiais = materialRepository.findByIdPerson(personModel.getIdPerson());
 
             // Verifica se existe alguma hora lançada para qualquer material dessa pessoa
-            BaseResponse hoursStillList = validateStudyHoursList(deleteDTO.requestId(), materiais);
+            BaseResponse hoursStillList = validateStudyHoursList(deleteDTO.requestID(), materiais);
             if (hoursStillList != null) {return hoursStillList;}
 
             materialRepository.deleteAll(materiais);
@@ -188,11 +198,13 @@ public class MaterialService {
 
             RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
                     accessModel.getLogin(),
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     materiais,
                     deleteDTO,
                     LocalDateTime.now()
             );
+
+
 
             try {
                 auditoryProducer.sendAuditory(rabbitMQDTO);
@@ -202,7 +214,7 @@ public class MaterialService {
             }
 
             return new BaseResponse(
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     OperationCode.SUCCESSFUL_Operation.getDescription() + "\"Todos os materiais do documento informado foram removidos com sucesso\"",
                     null,
@@ -213,7 +225,7 @@ public class MaterialService {
             MaterialModel material = materialRepository.findByIdPersonAndMaterialCode(personModel.getIdPerson(), deleteDTO.materialCode().materialCode()).orElse(null);
             if (material == null) {
                 return new BaseResponse(
-                        deleteDTO.requestId(),
+                        deleteDTO.requestID(),
                         OperationCode.MATERIAL_NotFound.getCode(),
                         OperationCode.MATERIAL_NotFound.getDescription(),
                         null,
@@ -221,7 +233,7 @@ public class MaterialService {
                 );
             }
 
-            BaseResponse hoursStill = validateStudyHours(deleteDTO.requestId(), material);
+            BaseResponse hoursStill = validateStudyHours(deleteDTO.requestID(), material);
             if (hoursStill != null) {return hoursStill;}
 
             materialRepository.delete(material);
@@ -231,7 +243,7 @@ public class MaterialService {
 
             RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
                     accessModel.getLogin(),
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     material,
                     deleteDTO,
                     LocalDateTime.now()
@@ -245,7 +257,7 @@ public class MaterialService {
             }
 
             return new BaseResponse(
-                    deleteDTO.requestId(),
+                    deleteDTO.requestID(),
                     OperationCode.SUCCESSFUL_Operation.getCode(),
                     OperationCode.SUCCESSFUL_Operation.getDescription() + "Material removido com sucesso",
                     null,
@@ -260,7 +272,7 @@ public class MaterialService {
     public BaseResponse updateMaterial(String document, MaterialRequestDTO materialDTOUpdated) {
         if (!personRepository.existsByDocument(document)) {
             return new BaseResponse(
-                    materialDTOUpdated.requestId(),
+                    materialDTOUpdated.requestID(),
                     OperationCode.PERSON_NotFound.getCode(),
                     OperationCode.PERSON_NotFound.getDescription(),
                     null,
@@ -269,7 +281,7 @@ public class MaterialService {
         }
 
         BaseResponse baseResponse = new BaseResponse(
-                materialDTOUpdated.requestId(),
+                materialDTOUpdated.requestID(),
                 OperationCode.MATERIAL_NotFound.getCode(),
                 OperationCode.MATERIAL_NotFound.getDescription(),
                 null,
@@ -286,7 +298,7 @@ public class MaterialService {
         if (materialRepository.existsByMaterialCodeAndIdPersonAndIdMaterialNot(
                 materialDTOUpdated.material().materialCode(), idPerson, materialModel.getIdMaterial())) {
             return new BaseResponse(
-                    materialDTOUpdated.requestId(),
+                    materialDTOUpdated.requestID(),
                     OperationCode.MATERIAL_AlreadyExists.getCode(),
                     OperationCode.MATERIAL_AlreadyExists.getDescription(),
                     null,
@@ -305,7 +317,7 @@ public class MaterialService {
 
         RabbitMQDTO rabbitMQDTO = new RabbitMQDTO(
                 accessModel.getLogin(),
-                materialDTOUpdated.requestId(),
+                materialDTOUpdated.requestID(),
                 updatedMaterialModel,
                 updatedMaterialModel,
                 LocalDateTime.now()
@@ -319,7 +331,7 @@ public class MaterialService {
         }
 
         return new BaseResponse(
-                materialDTOUpdated.requestId(),
+                materialDTOUpdated.requestID(),
                 OperationCode.SUCCESSFUL_Operation.getCode(),
                 OperationCode.SUCCESSFUL_Operation.getDescription(),
                 null,
@@ -390,7 +402,7 @@ public class MaterialService {
     public ResponseEntity<BaseResponse> handlerException(MethodArgumentNotValidException ex) {
         String idRequest = null;
         if (ex.getBindingResult().getTarget() instanceof MaterialDeleteDTO materialRequestDTO) {
-            idRequest = materialRequestDTO.requestId();
+            idRequest = materialRequestDTO.requestID();
         }
 
         String errorMessage = ex.getBindingResult()

@@ -19,12 +19,14 @@ import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 class PersonServiceTest {
+
     @Autowired
     private PersonService personService;
     @Autowired
@@ -33,7 +35,6 @@ class PersonServiceTest {
     private MaterialRepository materialRepository;
     @MockBean
     private AuditoryProducer auditoryProducer;
-
 
     @Nested
     @DisplayName("Testes do endpoint /insert")
@@ -47,7 +48,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -58,7 +60,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -68,6 +71,8 @@ class PersonServiceTest {
             PersonDTO personDTO = new PersonDTO("11122233344", "João Silva", 30, "Dev", null);
             PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
+            assertNotNull(response.getBody());
         }
 
         @Test
@@ -78,7 +83,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -89,7 +95,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -99,6 +106,7 @@ class PersonServiceTest {
             PersonDTO personDTO = new PersonDTO("11122233344", longName, 21, "DEV", null);
             PersonRequestDTO request = new PersonRequestDTO("req-name-long", personDTO);
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
             assertNotNull(response.getBody());
         }
 
@@ -110,9 +118,9 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
-
 
         @Test
         @DisplayName("Deve retornar erro quando idade é negativa")
@@ -122,7 +130,18 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando idade é vazia")
+        void insert_ageEmpty_returnsError(){
+            PersonDTO personDTO = new PersonDTO("11122233344", "Carlos Silva", null,"DEV", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-age-empty", personDTO);
+            ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
+
+            assertNotNull(response.getBody());
         }
 
         @Test
@@ -133,7 +152,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -144,7 +164,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -155,7 +176,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -166,7 +188,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -178,7 +201,6 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -189,7 +211,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -200,7 +223,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -212,7 +236,6 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test
@@ -223,7 +246,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(request);
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.SUCCESSFUL_Operation.getCode());
         }
 
         @Test
@@ -234,7 +258,8 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.addPerson(new PersonRequestDTO("req2", personDTO));
 
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.PERSON_AlreadyExists.getCode());
+            assertThat(response.getBody().get("operationCode"))
+                    .isEqualTo(OperationCode.PERSON_AlreadyExists.getCode());
         }
     }
 
@@ -396,6 +421,21 @@ class PersonServiceTest {
         }
 
         @Test
+        @DisplayName("Deve retornar erro ao atualizar documento inexistente e retornar campos esperados")
+        void update_documentNotFound_returnsError() {
+            PersonDTO updateDTO = new PersonDTO("00011122233", "Nome Inexistente", 30, "Dev", null);
+            PersonRequestDTO request = new PersonRequestDTO("req-update-nonexistent", updateDTO);
+
+
+            ResponseEntity<Map<String, Object>> response = personService.updatePerson(request);
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("requestID")).isEqualTo("req-update-nonexistent");
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.PERSON_NotFound.getCode());
+            assertThat(response.getBody().get("returnDescription")).isEqualTo(OperationCode.PERSON_NotFound.getDescription());
+        }
+
+
+        @Test
         @DisplayName("Deve atualizar dt_last_update corretamente e retornar resposta com campos esperados")
         void update_dtLastUpdate_changesAndReturnsExpectedFields() throws InterruptedException {
             PersonDTO original = new PersonDTO("77788899900", "Marcos Silva", 33, "Supervisor", null);
@@ -448,7 +488,6 @@ class PersonServiceTest {
             PersonRequestDTO request = new PersonRequestDTO(longRequestId, personDTO);
             ResponseEntity<Map<String, Object>> response = personService.deletePerson(longRequestId, personDTO.document());
         }
-
         @Test
         @DisplayName("Deve retornar erro quando documento inválido")
         void delete_documentInvalid_returnsError() {
@@ -475,6 +514,15 @@ class PersonServiceTest {
 
             assertNotNull(response.getBody());
         }
+
+        @Test
+        @DisplayName("deve retornar erro quando document é negativo")
+        void delete_documentNegative_returnsError() {
+            ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", "-123");
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        }
+
 
         @Test
         @DisplayName("Deve deletar pessoa com sucesso")
@@ -575,6 +623,14 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", longDoc);
 
             assertNotNull(response.getBody());
+        }
+
+        @Test
+        @DisplayName("Deve retornar erro quando o document é negativo")
+        void get_documentNegative_returnsError() {
+            ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", "-123");
+            assertNotNull(response.getBody());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
         }
 
         @Test

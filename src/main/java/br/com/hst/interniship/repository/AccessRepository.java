@@ -10,5 +10,5 @@ import java.util.Optional;
 public interface AccessRepository extends JpaRepository<AccessModel, Long> {
     // Encontra um usuario registradop pelo Login
     Optional<AccessModel> findByLogin(String login);
-
+    Optional<AccessModel> findByRequestID(String requestID);
 }

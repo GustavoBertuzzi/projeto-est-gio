@@ -175,6 +175,29 @@ public class UpdateMaterialTest {
     }
 
     @Test
+    @DisplayName("Deve retornar Failure quando o documento da pessoa não for encontrado")
+    void updateMaterial_PersonNotFound_returnFailure() throws Exception {
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("10203040"),
+                new MaterialInnerDTO("Material Secundário", "LUA", "www.youtube.com")
+        );
+
+        personRepository.findByDocument("10203040");
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isNotFound())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.PERSON_NotFound.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+    @Test
     @DisplayName("Deve retornar Failure quando o material não for encontrado para atualização")
     void updateMaterial_MaterialNotFound_returnFailure() throws Exception {
 
@@ -197,91 +220,21 @@ public class UpdateMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o nome do material for nulo")
-    void updateMaterial_MaterialNameIsNull_returnFailure() throws Exception {
+    void updateMaterial_MaterialCodeIsOversized_returnsFailure() throws Exception {
+        String oversizeMaterialCode = "A".repeat(33);
 
         MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
                 "REQ-002",
                 new DocumentDTO("123456789"),
-                new MaterialInnerDTO(null, "LUA", "www.youtube.com")
+                new MaterialInnerDTO("Material Secundário", oversizeMaterialCode, "www.youtube.com")
         );
-
 
         mockMvc.perform(put("/material/update")
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dtoUpdate)))
                 .andExpect(status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
-
-        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
-        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
-
-    }
-
-    @Test
-    @DisplayName("Deve retornar Failure quando o nome do material estiver vazio")
-    void updateMaterial_MaterialNameIsEmpty_returnFailure() throws Exception {
-
-        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
-                "REQ-002",
-                new DocumentDTO("123456789"),
-                new MaterialInnerDTO(" ", "LUA", "www.youtube.com")
-        );
-
-
-        mockMvc.perform(put("/material/update")
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dtoUpdate)))
-                .andExpect(status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
-
-        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
-        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
-
-    }
-
-    @Test
-    @DisplayName("Deve retornar Failure quando a fonte (source) estiver vazia")
-    void updateMaterial_SourceIsEmpty_returnFailure() throws Exception {
-
-        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
-                "REQ-002",
-                new DocumentDTO("123456789"),
-                new MaterialInnerDTO("Material Secundário", "LUA", " ")
-        );
-
-
-        mockMvc.perform(put("/material/update")
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dtoUpdate)))
-                .andExpect(status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
-
-        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
-        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
-
-    }
-
-    @Test
-    @DisplayName("Deve retornar Failure quando a fonte (source) for nula")
-    void updateMaterial_SourceIsNull_returnFailure() throws Exception {
-
-        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
-                "REQ-002",
-                new DocumentDTO("123456789"),
-                new MaterialInnerDTO("Material Secundário", "LUA", null)
-        );
-
-
-        mockMvc.perform(put("/material/update")
-                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dtoUpdate)))
-                .andExpect(status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
 
         assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
         assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
@@ -335,7 +288,123 @@ public class UpdateMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId for nulo")
+    @DisplayName("Deve retornar Failure quando o nome do material for nulo")
+    void updateMaterial_MaterialNameIsNull_returnFailure() throws Exception {
+
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO(null, "LUA", "www.youtube.com")
+        );
+
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+    @Test
+    @DisplayName("Deve retornar Failure quando o nome do material estiver vazio")
+    void updateMaterial_MaterialNameIsEmpty_returnFailure() throws Exception {
+
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO(" ", "LUA", "www.youtube.com")
+        );
+
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+    @Test
+    void updateMaterial_MaterialNameIsOversized_returnsFailure() throws Exception {
+        String oversizeMaterialName = "A".repeat(33);
+
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO(oversizeMaterialName, "LUA", "www.youtube.com")
+        );
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+    @Test
+    @DisplayName("Deve retornar Failure quando a fonte (source) estiver vazia")
+    void updateMaterial_SourceIsEmpty_returnFailure() throws Exception {
+
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO("Material Secundário", "LUA", " ")
+        );
+
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+    @Test
+    @DisplayName("Deve retornar Failure quando a fonte (source) for nula")
+    void updateMaterial_SourceIsNull_returnFailure() throws Exception {
+
+        MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
+                "REQ-002",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO("Material Secundário", "LUA", null)
+        );
+
+
+        mockMvc.perform(put("/material/update")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dtoUpdate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+
+        assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
+        assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
+
+    }
+
+
+
+    @Test
+    @DisplayName("Deve retornar Failure quando o requestID for nulo")
     void updateMaterial_RequestIdIsNull_returnFailure() throws Exception {
 
         MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
@@ -358,7 +427,7 @@ public class UpdateMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId estiver vazio")
+    @DisplayName("Deve retornar Failure quando o requestID estiver vazio")
     void updateMaterial_RequestIdIsEmpty_returnFailure() throws Exception {
 
         MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
@@ -381,26 +450,25 @@ public class UpdateMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o documento da pessoa não for encontrado")
-    void updateMaterial_PersonNotFound_returnFailure() throws Exception {
+    void updateMaterial_RequestIdIsOversized_returnsFailure() throws Exception {
+        String oversizeRequest = "A".repeat(33);
+
         MaterialRequestDTO dtoUpdate = new MaterialRequestDTO(
-                "REQ-002",
-                new DocumentDTO("10203040"),
+                oversizeRequest,
+                new DocumentDTO("123456789"),
                 new MaterialInnerDTO("Material Secundário", "LUA", "www.youtube.com")
         );
 
-        personRepository.findByDocument("10203040");
 
         mockMvc.perform(put("/material/update")
-                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dtoUpdate)))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.PERSON_NotFound.getCode()));
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
 
         assertEquals(material.getMaterialName(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getMaterialName());
         assertEquals(material.getSource(), materialRepository.findById(material.getIdMaterial()).orElseThrow().getSource());
-
     }
 
 }

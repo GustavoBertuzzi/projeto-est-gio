@@ -1,4 +1,5 @@
 CREATE TABLE IF NOT EXISTS access (
+    requestid VARCHAR(10) NOT NULL,
     id_access SERIAL PRIMARY KEY,
     login VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL
@@ -28,8 +29,8 @@ CREATE TABLE IF NOT EXISTS study_hours (
 );
 
 -- password: hst123
-insert into access (login, password) values
-('default', '$2a$10$7OS6HhAA8Cin8lP3.PJ.i.1WTS25b9Y2XM/NMrA1Z7nIolVozP.oi');
+insert into access (requestid, login, password) values
+('1', 'default', '$2a$10$7OS6HhAA8Cin8lP3.PJ.i.1WTS25b9Y2XM/NMrA1Z7nIolVozP.oi');
 
 insert into person (name_person, document_person, age_person, ocupation_person) values
 ('John Doe', '123456789', 30, 'Developer');

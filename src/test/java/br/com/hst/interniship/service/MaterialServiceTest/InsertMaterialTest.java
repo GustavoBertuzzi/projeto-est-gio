@@ -184,29 +184,6 @@ public class InsertMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o material já estiver vinculado à pessoa")
-    void insertMaterial_MaterialStillRelated_returnsFailure() {
-        personRepository.findByDocument("123456789");
-        personRepository.existsByDocument("123456789");
-
-        MaterialRequestDTO materialRequestDTO = new MaterialRequestDTO("REQ-001", new DocumentDTO("123456789"),
-                new MaterialInnerDTO("Curso em Lua", "LUA", "youtube.com"));
-
-        BaseResponse response = materialService.insertMaterial(materialRequestDTO);
-
-        MaterialRequestDTO materialRequestDTO2 = new MaterialRequestDTO("REQ-002", new DocumentDTO("123456789"),
-                new MaterialInnerDTO("Curso de Programação", "LUA", "Udemy.com.br"));
-
-        BaseResponse response2 = materialService.insertMaterial(materialRequestDTO2);
-
-        assertEquals(OperationCode.MATERIAL_StillRelated.getCode(), response2.getOperationCode());
-        assertEquals(OperationCode.MATERIAL_StillRelated.getDescription(), response2.getReturnDescription());
-        assertEquals(OperationCode.MATERIAL_StillRelated.getHttpStatus(), response2.getHttpStatus());
-
-        List<MaterialModel> materiais = materialRepository.findAll();
-        assertEquals(1, materiais.size(), "This material is already linked to this person");
-    }
-    @Test
     @DisplayName("Deve retornar Success quando a pessoa for encontrada e o material inserido com sucesso")
     void insertMaterial_PersonFound_returnsSuccess() {
         PersonModel person2 = createPerson2();
@@ -233,6 +210,29 @@ public class InsertMaterialTest {
         assertNotNull(materialZero.getIdPerson(), "Material deve estar associado a uma pessoa");
     }
 
+    @Test
+    @DisplayName("Deve retornar Failure quando o material já estiver vinculado à pessoa")
+    void insertMaterial_MaterialStillRelated_returnsFailure() {
+        personRepository.findByDocument("123456789");
+        personRepository.existsByDocument("123456789");
+
+        MaterialRequestDTO materialRequestDTO = new MaterialRequestDTO("REQ-001", new DocumentDTO("123456789"),
+                new MaterialInnerDTO("Curso em Lua", "LUA", "youtube.com"));
+
+        BaseResponse response = materialService.insertMaterial(materialRequestDTO);
+
+        MaterialRequestDTO materialRequestDTO2 = new MaterialRequestDTO("REQ-002", new DocumentDTO("123456789"),
+                new MaterialInnerDTO("Curso de Programação", "LUA", "Udemy.com.br"));
+
+        BaseResponse response2 = materialService.insertMaterial(materialRequestDTO2);
+
+        assertEquals(OperationCode.MATERIAL_StillRelated.getCode(), response2.getOperationCode());
+        assertEquals(OperationCode.MATERIAL_StillRelated.getDescription(), response2.getReturnDescription());
+        assertEquals(OperationCode.MATERIAL_StillRelated.getHttpStatus(), response2.getHttpStatus());
+
+        List<MaterialModel> materiais = materialRepository.findAll();
+        assertEquals(1, materiais.size(), "This material is already linked to this person");
+    }
 
 
     @Test
@@ -268,6 +268,28 @@ public class InsertMaterialTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
                         .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
 
+    }
+
+    @Test
+    void insertMaterial_MaterialNameIsOversized_returnsFailure() throws Exception {
+        AccessModel fakeUser = new AccessModel();
+        fakeUser.setLogin("Gustavo");
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(fakeUser, null, Collections.emptyList());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        String materialName = "A".repeat(33);
+
+        MaterialRequestDTO dto = new MaterialRequestDTO(
+                "REQ-001",
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO(materialName, "MAT", "www.udemy.com")
+        );
+
+        mockMvc.perform(post("/material/insert").contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
     }
 
     @Test
@@ -322,7 +344,7 @@ public class InsertMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId for nulo")
+    @DisplayName("Deve retornar Failure quando o requestID for nulo")
     void insertMaterial_RequestIdIsNull_returnsFailure() throws Exception {
         MaterialRequestDTO dto = new MaterialRequestDTO(
                 null,
@@ -339,7 +361,7 @@ public class InsertMaterialTest {
     }
 
     @Test
-    @DisplayName("Deve retornar Failure quando o requestId estiver vazio")
+    @DisplayName("Deve retornar Failure quando o requestID estiver vazio")
     void insertMaterial_RequestIdIsEmpty_returnsFailure() throws Exception {
         MaterialRequestDTO dto = new MaterialRequestDTO(
                 " ",
@@ -353,6 +375,31 @@ public class InsertMaterialTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
                         .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
+    }
+
+
+
+
+    @Test
+    void insertMaterial_RequestIdIsOversized_returnsFailure() throws Exception {
+        AccessModel fakeUser = new AccessModel();
+        fakeUser.setLogin("Gustavo");
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(fakeUser, null, Collections.emptyList());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        String request = "A".repeat(33);
+
+        MaterialRequestDTO dto = new MaterialRequestDTO(
+                request,
+                new DocumentDTO("123456789"),
+                new MaterialInnerDTO("Matéria-001", "MAT", "www.udemy.com")
+        );
+
+        mockMvc.perform(post("/material/insert").contentType(MediaType.APPLICATION_JSON).content(
+                        objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
+                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
     }
 
     @Test
@@ -419,9 +466,6 @@ public class InsertMaterialTest {
                         .value(OperationCode.ARGUMENT_NullOrEmpty.getCode()));
     }
 
-    // Os testes comentados a baixo tratam das exceções de atributos cujo passam de 32 caracteres
-    // Preciso atualizar adicionando erros e um OperationCode para atributos que ultrapassem este limite
-
     @Test
     void insertMaterial_DocumentIsOversized_returnsFailure() throws Exception {
         AccessModel fakeUser = new AccessModel();
@@ -443,54 +487,6 @@ public class InsertMaterialTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
                         .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
     }
-
-    @Test
-    void insertMaterial_MaterialNameIsOversized_returnsFailure() throws Exception {
-        AccessModel fakeUser = new AccessModel();
-        fakeUser.setLogin("Gustavo");
-        Authentication authentication =
-                new UsernamePasswordAuthenticationToken(fakeUser, null, Collections.emptyList());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        String materialName = "A".repeat(33);
-
-        MaterialRequestDTO dto = new MaterialRequestDTO(
-                "REQ-001",
-                new DocumentDTO("123456789"),
-                new MaterialInnerDTO(materialName, "MAT", "www.udemy.com")
-        );
-
-        mockMvc.perform(post("/material/insert").contentType(MediaType.APPLICATION_JSON).content(
-                        objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
-    }
-
-    @Test
-    void insertMaterial_RequestIdIsOversized_returnsFailure() throws Exception {
-        AccessModel fakeUser = new AccessModel();
-        fakeUser.setLogin("Gustavo");
-        Authentication authentication =
-                new UsernamePasswordAuthenticationToken(fakeUser, null, Collections.emptyList());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        String request = "A".repeat(33);
-
-        MaterialRequestDTO dto = new MaterialRequestDTO(
-                request,
-                new DocumentDTO("123456789"),
-                new MaterialInnerDTO("Matéria-001", "MAT", "www.udemy.com")
-        );
-
-        mockMvc.perform(post("/material/insert").contentType(MediaType.APPLICATION_JSON).content(
-                        objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.VARIABLE_MAX_CHARACTER.getCode()));
-    }
-
-
-
-
 
 
 }
