@@ -68,6 +68,16 @@ public Study_HoursService(AuthService authService,
         String document = dto.person().document();
         logger.info("Buscando horas de estudo para document={}", document);
 
+        if (dto.person().document().length() > 32){
+            return new BaseResponse(
+                    dto.requestID(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getDescription(),
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus()
+            );
+        }
+
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
             logger.warn("Nenhuma pessoa encontrada para document={}", document);
