@@ -48,25 +48,45 @@ public Study_HoursService(AuthService authService,
         if (dto.requestID() == null || dto.requestID().isBlank()) {
             return new BaseResponse(
                     dto.requestID(),
-                    OperationCode.INVALID_RequestValue.getCode(),
-                    OperationCode.INVALID_RequestValue.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.INVALID_RequestValue.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
+            );
+        }
+
+        if (dto.requestID().length() > 32){
+            return new BaseResponse(
+                    dto.requestID(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getDescription(),
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus()
             );
         }
 
         if (dto.person() == null || dto.person().document() == null || dto.person().document().isBlank()) {
             return new BaseResponse(
                     dto.requestID(),
-                    OperationCode.PERSON_NotFound.getCode(),
-                    OperationCode.PERSON_NotFound.getDescription(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getCode(),
+                    OperationCode.ARGUMENT_NullOrEmpty.getDescription(),
                     null,
-                    OperationCode.PERSON_NotFound.getHttpStatus()
+                    OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus()
             );
         }
 
         String document = dto.person().document();
         logger.info("Buscando horas de estudo para document={}", document);
+
+        if (dto.person().document().length() > 32){
+            return new BaseResponse(
+                    dto.requestID(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getDescription(),
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus()
+            );
+        }
 
         Optional<PersonModel> personOpt = personRepository.findByDocument(document);
         if (personOpt.isEmpty()) {
@@ -155,7 +175,7 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
     logger.info("Lançando horas via DTO: document={}, materialCode={}, hours={}, requestID={}", document, materialCode, hours, requestID);
 
     if (document == null || document.isBlank()) {
-        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "Document não pode ser vazio.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "Document não pode ser vazio.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     if (document.length() > 32) {
@@ -163,7 +183,7 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
     }
 
     if (requestID == null || requestID.isBlank()) {
-        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "requestID não pode ser vazio.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "requestID não pode ser vazio.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     if (requestID.length() > 7) {
@@ -171,15 +191,19 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
     }
 
     if (materialCode == null || materialCode.isBlank()) {
-        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "MaterialCode não pode ser vazio.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "MaterialCode não pode ser vazio.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     if (materialCode.length() > 3) {
         return new BaseResponse(requestID, OperationCode.VARIABLE_MAX_CHARACTER.getCode(), "materialCode tem mais de 3 caracteres.", null, OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus());
     }
 
-    if (hours == null || hours <= 0) {
-        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "A quantidade de horas deve ser maior que zero.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+    if (hours <= 0) {
+        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "A quantidade de horas deve ser maior que zero.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
+    }
+
+    if(hours == null){
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "A quantidade de horas não deve ser null.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     try {
@@ -242,7 +266,7 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
         Double hours = dto.hours();
 
         if (document == null || document.isBlank()) {
-            return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "Document não pode ser vazio.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+            return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "Document não pode ser vazio.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
         }
 
         if (document.length() > 32) {
@@ -250,7 +274,7 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
         }
 
         if (requestID == null || requestID.isBlank()) {
-            return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "requestID não pode ser vazio.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+            return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "requestID não pode ser vazio.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
         }
 
         if (requestID.length() > 7) {
@@ -270,7 +294,7 @@ public BaseResponse addHours(StudyHoursAddDTO dto) {
         }
 
         if (hours == null && (materialCode != null && !materialCode.isBlank())) {
-            return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "A quantidade de horas não deve ser null.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+            return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "A quantidade de horas não deve ser null.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
         }
 
         try {
@@ -368,14 +392,18 @@ public BaseResponse deleteSpecificHours(String document, String materialCode, Do
     }
 
     if (hours == null || hours <= 0) {
-        return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "A quantidade de horas a remover deve ser maior que zero.", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "A quantidade de horas a remover deve ser maior que zero.", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     Optional<PersonModel> personOpt = personRepository.findByDocument(document);
     Optional<MaterialModel> materialOpt = materialRepository.findByMaterialCode(materialCode);
 
-    if (personOpt.isEmpty() || materialOpt.isEmpty()) {
+    if (personOpt.isEmpty()) {
         return new BaseResponse(requestID, OperationCode.INVALID_RequestValue.getCode(), "Pessoa ou material inválidos", null, OperationCode.INVALID_RequestValue.getHttpStatus());
+    }
+
+    if (materialOpt.isEmpty()){
+        return new BaseResponse(requestID, OperationCode.ARGUMENT_NullOrEmpty.getCode(), "Pessoa ou material inválidos", null, OperationCode.ARGUMENT_NullOrEmpty.getHttpStatus());
     }
 
     Optional<Study_HoursModel> studyHours = study_hoursRepository.findFirstByPersonAndMaterial(personOpt.get(), materialOpt.get());
