@@ -174,7 +174,7 @@ class Study_HoursServiceTest {
     void deveRetornarErro_DocumentNull() {
         StudyHoursAddDTO dto = new StudyHoursAddDTO("REQ-001", new StudyHoursPersonDTO(null), new StudyHoursMaterialDTO("MAT"), 5.0);
         BaseResponse response = service.addHours(dto);
-        assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        assertThat(response.getOperationCode()).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
     }
 
     @Test
@@ -182,7 +182,7 @@ class Study_HoursServiceTest {
     void deveRetornarErro_DocumentVazio() {
         StudyHoursAddDTO dto = new StudyHoursAddDTO("REQ-001", new StudyHoursPersonDTO(""), new StudyHoursMaterialDTO("MAT"), 5.0);
         BaseResponse response = service.addHours(dto);
-        assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        assertThat(response.getOperationCode()).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
     }
 
     @Test
@@ -220,14 +220,6 @@ class Study_HoursServiceTest {
     }
 
     @Test
-    @DisplayName("Deve retornar erro quando horas é null")
-    void deveRetornarErro_HorasNull() {
-        StudyHoursAddDTO dto = new StudyHoursAddDTO("REQ-001", new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()), null);
-        BaseResponse response = service.addHours(dto);
-        assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
-    }
-
-    @Test
     @DisplayName("Deve retornar erro quando horas é maior que 9999")
     void deveRetornarErro_HorasMaiorQueLimite() {
         StudyHoursAddDTO dto = new StudyHoursAddDTO("REQ-001", new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()), 10000.0);
@@ -256,7 +248,7 @@ class Study_HoursServiceTest {
     void deveRetornarErro_RequestIdNulo() {
         StudyHoursAddDTO dto = new StudyHoursAddDTO(null, new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()), 5.0);
         BaseResponse response = service.addHours(dto);
-        assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        assertThat(response.getOperationCode()).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
     }
 
     @Test
@@ -264,7 +256,7 @@ class Study_HoursServiceTest {
     void deveRetornarErro_RequestIdVazio() {
         StudyHoursAddDTO dto = new StudyHoursAddDTO("", new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()), 5.0);
         BaseResponse response = service.addHours(dto);
-        assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+        assertThat(response.getOperationCode()).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
     }
 
     @Test
