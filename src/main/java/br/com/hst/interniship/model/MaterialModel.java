@@ -51,9 +51,8 @@ public class MaterialModel {
     @JsonManagedReference
     private List<Study_HoursModel> studyHoursModelList;
 
-    public MaterialModel(Long idMaterial, Long idPerson, String materialCode,
-                         String materialName, String source, LocalDate dtStart,
-                         LocalDate dtEnd) {
+    public MaterialModel(String materialCode,
+                         String materialName, String source) {
         this.idMaterial = idMaterial;
         this.idPerson = idPerson;
         this.materialCode = materialCode;

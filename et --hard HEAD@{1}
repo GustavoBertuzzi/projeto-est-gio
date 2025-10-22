@@ -1,0 +1,67 @@
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{0}: checkout: moving from BRANCH_APOS_TESTES to BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{1}: branch: Reset to origin/BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{2}: checkout: moving from BRANCH_APOS_TESTES to BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{3}: branch: Reset to origin/BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{4}: checkout: moving from master to BRANCH_APOS_TESTES
+[33m21d3ec2[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{5}: checkout: moving from BRANCH_APOS_TESTES to master
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{6}: checkout: moving from master to BRANCH_APOS_TESTES
+[33m21d3ec2[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{7}: checkout: moving from BRANCH_APOS_TESTES to master
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{8}: checkout: moving from BRANCH_APOS_TESTES to BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{9}: branch: Reset to origin/BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{10}: checkout: moving from BRANCH_APOS_TESTES to BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{11}: branch: Reset to origin/BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{12}: checkout: moving from BRANCH_APOS_TESTES to BRANCH_APOS_TESTES
+[33md2907fb[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mBRANCH_APOS_TESTES[m[33m, [m[1;31morigin/BRANCH_APOS_TESTES[m[33m)[m HEAD@{13}: branch: Reset to origin/BRANCH_APOS_TESTES
+[33m425bbdc[m HEAD@{14}: checkout: moving from master to BRANCH_APOS_TESTES
+[33m21d3ec2[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{15}: rebase: checkout master
+[33m425bbdc[m HEAD@{16}: commit: commit para testes do gustavo
+[33m410db6f[m HEAD@{17}: commit (merge): commitando para o gustavo conseguir testar
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{18}: checkout: moving from master to BRANCH_APOS_TESTES
+[33m21d3ec2[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{19}: commit: Resolvendo conflitos e ajustes no schema.sql
+[33m9e78d7c[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/ACCESS_SWAGGER[m[33m)[m HEAD@{20}: merge origin/ACCESS_SWAGGER: Fast-forward
+[33mf8dc5f6[m HEAD@{21}: checkout: moving from BRANCH_APOS_TESTES to master
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{22}: reset: moving to HEAD
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{23}: reset: moving to HEAD
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{24}: reset: moving to origin/BRANCH_APOS_TESTES
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{25}: reset: moving to origin/BRANCH_APOS_TESTES
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{26}: reset: moving to origin/BRANCH_APOS_TESTES
+[33m6ed806a[m[33m ([m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{27}: reset: moving to BRANCH_APOS_TESTES
+[33m6ed806a[m[33m ([m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{28}: reset: moving to origin/develop
+[33m6ed806a[m[33m ([m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{29}: reset: moving to origin/develop
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{30}: checkout: moving from ACCESS_SWAGGER to BRANCH_APOS_TESTES
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{31}: reset: moving to HEAD
+[33m4801962[m[33m ([m[1;32mACCESS_SWAGGER[m[33m)[m HEAD@{32}: pull origin BRANCH_APOS_TESTES: Fast-forward
+[33mc3bf0e8[m HEAD@{33}: reset: moving to HEAD
+[33mc3bf0e8[m HEAD@{34}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33mc3bf0e8[m HEAD@{35}: branch: Reset to origin/ACCESS_SWAGGER
+[33mc3bf0e8[m HEAD@{36}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33mc3bf0e8[m HEAD@{37}: branch: Reset to origin/ACCESS_SWAGGER
+[33mc3bf0e8[m HEAD@{38}: pull: Fast-forward
+[33mf0745a1[m HEAD@{39}: reset: moving to HEAD
+[33mf0745a1[m HEAD@{40}: pull origin ACCESS_SWAGGER: Fast-forward
+[33mf8dc5f6[m HEAD@{41}: checkout: moving from RabbitMQ to ACCESS_SWAGGER
+[33m6926fb4[m[33m ([m[1;31morigin/RabbitMQ[m[33m, [m[1;32mRabbitMQ[m[33m)[m HEAD@{42}: checkout: moving from ACCESS_SWAGGER to RabbitMQ
+[33mf8dc5f6[m HEAD@{43}: checkout: moving from RabbitMQ to ACCESS_SWAGGER
+[33m6926fb4[m[33m ([m[1;31morigin/RabbitMQ[m[33m, [m[1;32mRabbitMQ[m[33m)[m HEAD@{44}: checkout: moving from ACCESS_SWAGGER to RabbitMQ
+[33mf8dc5f6[m HEAD@{45}: checkout: moving from master to ACCESS_SWAGGER
+[33mf8dc5f6[m HEAD@{46}: checkout: moving from ACCESS_SWAGGER to master
+[33mf8dc5f6[m HEAD@{47}: checkout: moving from RabbitMQ to ACCESS_SWAGGER
+[33m6926fb4[m[33m ([m[1;31morigin/RabbitMQ[m[33m, [m[1;32mRabbitMQ[m[33m)[m HEAD@{48}: checkout: moving from ACCESS_SWAGGER to RabbitMQ
+[33mf8dc5f6[m HEAD@{49}: checkout: moving from RabbitMQ to ACCESS_SWAGGER
+[33m6926fb4[m[33m ([m[1;31morigin/RabbitMQ[m[33m, [m[1;32mRabbitMQ[m[33m)[m HEAD@{50}: checkout: moving from ACCESS_SWAGGER to RabbitMQ
+[33mf8dc5f6[m HEAD@{51}: reset: moving to HEAD
+[33mf8dc5f6[m HEAD@{52}: commit: mudanças em person
+[33mc53a252[m HEAD@{53}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33mc53a252[m HEAD@{54}: pull: Fast-forward
+[33m3628af2[m HEAD@{55}: reset: moving to HEAD
+[33m3628af2[m HEAD@{56}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33m3628af2[m HEAD@{57}: branch: Reset to origin/ACCESS_SWAGGER
+[33md4f4e6b[m HEAD@{58}: rebase (finish): returning to refs/heads/ACCESS_SWAGGER
+[33md4f4e6b[m HEAD@{59}: rebase (continue): Junção com Access Swagger não funcional (inserção de materiais)
+[33mcc55915[m HEAD@{60}: rebase (continue): Código não funcional
+[33mb21c76f[m HEAD@{61}: rebase (continue): Docker desvinculado, testes de Material e mudanças de configuração no properties
+[33m3628af2[m HEAD@{62}: rebase (start): checkout origin/ACCESS_SWAGGER
+[33m66e19ed[m HEAD@{63}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33m66e19ed[m HEAD@{64}: checkout: moving from ACCESS_SWAGGER to ACCESS_SWAGGER
+[33m66e19ed[m HEAD@{65}: checkout: moving from develop to ACCESS_SWAGGER
+[33m6ed806a[m[33m ([m[1;31morigin/develop[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdevelop[m[33m)[m HEAD@{66}: clone: from https://gitlab.hst.br/_HST_/Modules_/InternshipActivities/Internship_IssuerTR_2025/internship_project.git
