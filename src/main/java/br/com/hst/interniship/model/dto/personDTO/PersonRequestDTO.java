@@ -15,8 +15,4 @@ public record PersonRequestDTO(
     @NotNull(message = "Person é obrigatório")
     @Valid
     PersonDTO person
-) {
-    public String document() {
-        return person != null ? person.document() : null;
-    }
-}
+) {}

@@ -1,21 +1,18 @@
 package br.com.hst.interniship.model;
 
-import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+
+import static br.com.hst.interniship.repository.PersonRepository.personRepository;
 
 @Entity(name = "person")
 @Table(name = "person")
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
 public class PersonModel {
 
     @Id
@@ -24,13 +21,14 @@ public class PersonModel {
     private Long idPerson;
 
     @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
+    @Size(max = 32, message = "Nome deve ter no máximo 32 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
     @Column(name="name_person")
     private String name;
 
     @NotBlank(message = "Documento é obrigatório")
-    @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
+    @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
+    @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
     @Column(name="document_person", unique = true)
     private String document;
 
@@ -39,12 +37,12 @@ public class PersonModel {
     @Column(name="age_person")
     private Integer age;
 
-    @Size(max = 50, message = "Ocupação deve ter no máximo 50 caracteres")
+    @Size(max = 32, message = "Ocupação deve ter no máximo 32 caracteres")
     @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]*$", message = "Ocupação deve ter apenas letras")
     @Column(name="ocupation_person")
     private String ocupation;
 
-    @Column(name="date_person")
+    @Column(name="dt_last_update")
     private LocalDateTime dt_last_update;
 
     public PersonModel(String name, String document, Integer age, String ocupation) {
@@ -54,6 +52,8 @@ public class PersonModel {
         this.ocupation = ocupation;
     }
 
+    public PersonModel() {
+    }
 
     @PrePersist
     @PreUpdate
@@ -71,4 +71,23 @@ public class PersonModel {
                 ", ocupation='" + ocupation + '\'' +
                 '}';
     }
+
+    public LocalDateTime getDtLastUpdate() {
+        return dt_last_update;
+    }
+
+    public void setDtLastUpdate(LocalDateTime now) {
+        this.dt_last_update = now;
+    }
+
+    public Long getId() {
+        return idPerson;
+    }
+
+
+    private PersonModel insertPersonInDatabase(String document, String name, int age, String ocupation) {
+        PersonModel person = new PersonModel(name, document, age, ocupation);
+        return personRepository.save(person);
+    }
+
 }
