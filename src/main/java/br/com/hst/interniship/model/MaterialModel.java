@@ -51,8 +51,14 @@ public class MaterialModel {
     @JsonManagedReference
     private List<Study_HoursModel> studyHoursModelList;
 
-    public MaterialModel(String materialCode,
-                         String materialName, String source) {
+    public MaterialModel(Long idMaterial,
+                         Long idPerson,
+                         String materialCode,
+                         String materialName,
+                         String source,
+                         LocalDate dtStart,
+                         LocalDate dtEnd) {
+
         this.idMaterial = idMaterial;
         this.idPerson = idPerson;
         this.materialCode = materialCode;
@@ -61,6 +67,7 @@ public class MaterialModel {
         this.dtStart = dtStart;
         this.dtEnd = dtEnd;
     }
+
 
     @PrePersist
     public void prePersist() {

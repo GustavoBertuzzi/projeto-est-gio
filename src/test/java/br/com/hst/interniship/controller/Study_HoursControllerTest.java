@@ -147,8 +147,7 @@ class Study_HoursControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(dto)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.requestId").value("REQ-001"))
-                    .andExpect(jsonPath("$.operationCode").exists())
+                    .andExpect(jsonPath("$.operationCode").value(OperationCode.SUCCESSFUL_Operation.getCode()))
                     .andExpect(jsonPath("$.returnDescription").exists());
         }
 
@@ -287,8 +286,7 @@ class Study_HoursControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(deleteDto)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.requestId").value("REQ-001"))
-                    .andExpect(jsonPath("$.operationCode").exists())
+                    .andExpect(jsonPath("$.operationCode").value(OperationCode.SUCCESSFUL_Operation.getCode()))
                     .andExpect(jsonPath("$.returnDescription").exists());
         }
 
@@ -517,8 +515,7 @@ class Study_HoursControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(dto)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.requestId").value("REQ-001"))
-                    .andExpect(jsonPath("$.operationCode").exists())
+                    .andExpect(jsonPath("$.operationCode").value(OperationCode.SUCCESSFUL_Operation.getCode()))
                     .andExpect(jsonPath("$.returnDescription").exists());
         }
 

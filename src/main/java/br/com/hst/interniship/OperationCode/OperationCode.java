@@ -17,6 +17,7 @@ public enum OperationCode {
     MATERIAL_NotFound("42", "Material not found at database", HttpStatus.NOT_FOUND),
     MATERIAL_StillRelated("43", "There are still materials related to this person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
+    PERSON_HAS_MATERIAL("44", "Cannot delete person with registered materials", HttpStatus.BAD_REQUEST),
     HOURS_StillRelated("50", "There are still hours related to this material/person, " +
             "delete then before trying this", HttpStatus.BAD_REQUEST),
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),

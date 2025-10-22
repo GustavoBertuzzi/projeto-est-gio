@@ -200,7 +200,7 @@ public class PersonService {
         personMap.put("document", person.getDocument());
         personMap.put("name", person.getName());
         personMap.put("age", person.getAge());
-        personMap.put("date", person.getDtLastUpdate());
+        personMap.put("date", person.getDt_last_update());
 
         returnObject.put("person", personMap);
         response.put("returnObject", returnObject);
