@@ -55,6 +55,16 @@ public Study_HoursService(AuthService authService,
             );
         }
 
+        if (dto.requestID().length() > 32){
+            return new BaseResponse(
+                    dto.requestID(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getCode(),
+                    OperationCode.VARIABLE_MAX_CHARACTER.getDescription(),
+                    null,
+                    OperationCode.VARIABLE_MAX_CHARACTER.getHttpStatus()
+            );
+        }
+
         if (dto.person() == null || dto.person().document() == null || dto.person().document().isBlank()) {
             return new BaseResponse(
                     dto.requestID(),

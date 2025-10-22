@@ -567,7 +567,7 @@ class Study_HoursControllerTest {
             String req = "R".repeat(33);
             StudyHoursGetDTO dto = new StudyHoursGetDTO(req, new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()));
             BaseResponse response = service.findStudyHours(dto);
-            assertThat(response.getOperationCode()).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getOperationCode()).isEqualTo(OperationCode.VARIABLE_MAX_CHARACTER.getCode());
         }
 
         @Test
