@@ -5,10 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record PersonDeleteDTO(
-        @NotBlank(message = "RequestID é obrigatório")
-        @Size(max = 32, message = "RequestID deve ter no máximo 32 caracteres")
+        @NotBlank(message = "RequestID is required")
+        @Size(max = 32, message = "RequestID must have at most 32 characters")
         String requestID,
 
         @Valid
         PersonDeleteDocumentDTO person
-){}
+) {}

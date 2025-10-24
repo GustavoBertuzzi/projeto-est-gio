@@ -442,7 +442,8 @@ class PersonServiceTest {
             personService.addPerson(new PersonRequestDTO("req-insert-dt", original));
 
             PersonModel personBefore = personRepository.findByDocument(original.document()).orElseThrow();
-            LocalDateTime dtBefore = personBefore.getDt_last_update();
+            LocalDateTime dtBefore = personBefore.getDtLastUpdate();
+
 
             Thread.sleep(1000);
 
@@ -451,7 +452,7 @@ class PersonServiceTest {
             ResponseEntity<Map<String, Object>> response = personService.updatePerson(requestUpdate);
 
             PersonModel personAfter = personRepository.findByDocument(original.document()).orElseThrow();
-            LocalDateTime dtAfter = personAfter.getDt_last_update();
+            LocalDateTime dtAfter = personAfter.getDtLastUpdate();
 
             assertNotNull(response.getBody());
             assertThat(response.getBody().get("operationCode"))
@@ -493,7 +494,7 @@ class PersonServiceTest {
         void delete_documentInvalid_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", "-123");
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -520,7 +521,7 @@ class PersonServiceTest {
         void delete_documentNegative_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.deletePerson("req-delete", "-123");
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
 
@@ -602,7 +603,7 @@ class PersonServiceTest {
         void get_documentInvalid_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", "-123");
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test
@@ -630,7 +631,7 @@ class PersonServiceTest {
         void get_documentNegative_returnsError() {
             ResponseEntity<Map<String, Object>> response = personService.getPerson("req-get", "-123");
             assertNotNull(response.getBody());
-            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.INVALID_RequestValue.getCode());
+            assertThat(response.getBody().get("operationCode")).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
 
         @Test

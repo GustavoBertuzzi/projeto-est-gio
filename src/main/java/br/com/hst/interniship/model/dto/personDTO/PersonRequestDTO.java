@@ -8,11 +8,11 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 public record PersonRequestDTO(
-        @NotBlank(message = "RequestID é obrigatório")
-        @Size(max = 32, message = "RequestID deve ter no máximo 32 caracteres")
+        @NotBlank(message = "RequestID is required")
+        @Size(max = 32, message = "RequestID must have at most 32 characters")
         String requestID,
 
-    @NotNull(message = "Person é obrigatório")
-    @Valid
-    PersonDTO person
+        @NotNull(message = "Person is required")
+        @Valid
+        PersonDTO person
 ) {}

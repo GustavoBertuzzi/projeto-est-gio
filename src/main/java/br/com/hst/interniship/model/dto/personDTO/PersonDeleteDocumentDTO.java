@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 
 public record PersonDeleteDocumentDTO(
-        @NotBlank(message = "Documento é obrigatório")
-        @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
-        @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
+        @NotBlank(message = "Document is required")
+        @Size(max = 32, message = "Document must have at most 32 characters")
+        @Pattern(regexp = "^[0-9]+$", message = "Document must contain only numbers")
         String document
 ) {}

@@ -20,26 +20,26 @@ public class PersonModel {
     @Column(name="id_person")
     private Long idPerson;
 
-    @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 32, message = "Nome deve ter no máximo 32 caracteres")
-    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
+    @NotBlank(message = "Name is required")
+    @Size(max = 32, message = "Name must have at most 32 characters")
+    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Name must contain only letters")
     @Column(name="name_person")
     private String name;
 
-    @NotBlank(message = "Documento é obrigatório")
-    @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
-    @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
+    @NotBlank(message = "Document is required")
+    @Size(max = 32, message = "Document must have at most 32 characters")
+    @Pattern(regexp = "^[0-9]+$", message = "Document must contain only numbers")
     @Column(name="document_person", unique = true)
     private String document;
 
-    @Min(value = 1, message = "Idade não pode ser negativa")
-    @Max(value = 120, message = "Idade não deve ser maior que 120")
+    @Min(value = 1, message = "Age cannot be negative")
+    @Max(value = 120, message = "Age cannot be greater than 120")
     @Column(name="age_person")
     private Integer age;
 
-    @Size(max = 32, message = "Ocupação deve ter no máximo 32 caracteres")
-    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]*$", message = "Ocupação deve ter apenas letras")
-    @Column(name="ocupation_person")
+    @Size(max = 32, message = "Occupation must have at most 32 characters")
+    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]*$", message = "Occupation must contain only letters")
+    @Column(name="occupation_person")
     private String ocupation;
 
     @Column(name="dt_last_update")
@@ -76,14 +76,9 @@ public class PersonModel {
         return dt_last_update;
     }
 
-    public void setDtLastUpdate(LocalDateTime now) {
-        this.dt_last_update = now;
-    }
-
     public Long getId() {
         return idPerson;
     }
-
 
     private PersonModel insertPersonInDatabase(String document, String name, int age, String ocupation) {
         PersonModel person = new PersonModel(name, document, age, ocupation);

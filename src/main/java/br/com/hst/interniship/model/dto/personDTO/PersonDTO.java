@@ -6,26 +6,25 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
 public record PersonDTO(
-        @NotBlank(message = "Documento é obrigatório")
-        @Size(max = 32, message = "Documento deve ter no máximo 32 caracteres")
-        @Pattern(regexp = "^[0-9]+$", message = "Documento deve conter apenas números")
+        @NotBlank(message = "Document is required")
+        @Size(max = 32, message = "Document must have at most 32 characters")
+        @Pattern(regexp = "^[0-9]+$", message = "Document must contain only numbers")
         String document,
 
-        @NotBlank(message = "Nome é obrigatório")
-        @Size(max = 32, message = "Nome deve ter no máximo 32 caracteres")
-        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
+        @NotBlank(message = "Name is required")
+        @Size(max = 32, message = "Name must have at most 32 characters")
+        @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Name must contain only letters")
         String name,
 
-        @NotNull(message = "Idade é obrigatória")
-        @Min(value = 1, message = "Idade não pode ser menor que 1")
-        @Max(value = 120, message = "Idade não pode ser maior que 120")
+        @NotNull(message = "Age is required")
+        @Min(value = 1, message = "Age cannot be less than 1")
+        @Max(value = 120, message = "Age cannot be greater than 120")
         Integer age,
 
-        @NotBlank(message = "Ocupação é obrigatória")
-        @Size(max = 32, message = "Ocupação deve ter no máximo 32 caracteres")
+        @NotBlank(message = "Occupation is required")
+        @Size(max = 32, message = "Occupation must have at most 32 characters")
         String ocupation,
 
         @Nullable
         LocalDateTime dt_last_update
-) {
-}
+) {}
