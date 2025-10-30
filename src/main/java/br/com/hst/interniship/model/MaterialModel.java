@@ -1,6 +1,5 @@
 package br.com.hst.interniship.model;
 
-
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -18,26 +17,27 @@ import java.util.List;
 @Getter
 @Setter
 public class MaterialModel {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_material", unique = true)
     private Long idMaterial;
 
-    @NotNull(message = "id_person não pode ser nulo")
+    @NotNull(message = "id_person cannot be null")
     @Column(name = "id_person")
     private Long idPerson;
 
-    @NotBlank(message = "Código do material não pode ser vazio ou nulo")
-    @Size(max = 3, message = "Código do material deve ter no máximo 3 caracteres")
+    @NotBlank(message = "Material code cannot be empty or null")
+    @Size(max = 3, message = "Material code can have at most 3 characters")
     @Column(name = "material_code")
     private String materialCode;
 
-    @NotBlank(message = "Nome do material não pode ser vazio ou nulo")
-    @Size(max = 50, message = "Nome do material deve ter no máximo 50 caracteres")
+    @NotBlank(message = "Material name cannot be empty or null")
+    @Size(max = 50, message = "Material name can have at most 50 characters")
     @Column(name = "material_name")
     private String materialName;
 
-    @NotBlank(message = "Fonte do Material não pode ser nulo ou vazio")
+    @NotBlank(message = "Material source cannot be null or empty")
     @Column(name = "source")
     private String source;
 
@@ -58,7 +58,6 @@ public class MaterialModel {
                          String source,
                          LocalDate dtStart,
                          LocalDate dtEnd) {
-
         this.idMaterial = idMaterial;
         this.idPerson = idPerson;
         this.materialCode = materialCode;
@@ -68,15 +67,10 @@ public class MaterialModel {
         this.dtEnd = dtEnd;
     }
 
-
     @PrePersist
     public void prePersist() {
-        if (dtStart == null) {
-            dtStart = LocalDate.now();
-        }
-        if (dtEnd == null) {
-            dtEnd = LocalDate.now();
-        }
+        if (dtStart == null) dtStart = LocalDate.now();
+        if (dtEnd == null) dtEnd = LocalDate.now();
     }
 
     @Override
@@ -89,5 +83,4 @@ public class MaterialModel {
                 ", idPerson=" + idPerson +
                 '}';
     }
-
 }

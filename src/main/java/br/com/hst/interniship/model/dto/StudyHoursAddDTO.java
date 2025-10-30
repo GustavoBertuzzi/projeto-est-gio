@@ -6,23 +6,23 @@ import jakarta.validation.constraints.*;
 
 public record StudyHoursAddDTO(
 
-        @Size(max = 32, message = "requestID deve ter no máximo 32 caracteres")
-        @Schema(description = "ID único da requisição", example = "REQ-001")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
+        @Size(max = 32, message = "requestID must have at most 32 characters")
+        @Schema(description = "Unique ID of the request", example = "REQ-001")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "requestID can only contain letters, numbers, underscore, or hyphen")
         @Valid
         String requestID,
 
         @Valid
-        @Schema(description = "Informações da pessoa")
+        @Schema(description = "Information of the person")
         StudyHoursPersonDTO person,
 
         @Valid
-        @Schema(description = "Informações do material")
+        @Schema(description = "Information of the material")
         StudyHoursMaterialDTO material,
 
-        @Min(value = 1, message = "A quantidade de horas deve ser maior que zero")
-        @Schema(description = "Quantidade de Horas lançadas a um material", example = "12")
-        @Max(value = 9999, message = "Hours deve ter no máximo 9.999 horas")
+        @Min(value = 1, message = "The number of hours must be greater than zero")
+        @Schema(description = "Number of hours logged for a material", example = "12")
+        @Max(value = 9999, message = "Hours must be at most 9,999")
         Double hours
 
 ) {}

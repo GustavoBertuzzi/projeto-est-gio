@@ -8,20 +8,20 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record MaterialRequestDTO(
-        @Schema(description = "Requisição de ID presente nas requisições de material", example = "Java-010 ou null")
-        @NotBlank(message = "requestID não pode ser vazio")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
-        @Size(max = 32, message = "O Request Id deve ter no máximo 32 caracteres.")
+        @Schema(description = "Request ID present in material requests", example = "Java-010 or null")
+        @NotBlank(message = "requestID cannot be empty")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "requestID can only contain letters, numbers, underscore, or hyphen")
+        @Size(max = 32, message = "Request ID must have at most 32 characters.")
         @Valid
         String requestID,
 
-        @Schema(description = "Instância de uma pessoa")
-        @NotNull(message = "Documento não pode ser nulo")
+        @Schema(description = "Instance of a person")
+        @NotNull(message = "Document cannot be null")
         @Valid
         DocumentDTO person,
 
-        @Schema(description = "Instância de variáveis obrigatórias de um material", example = "materialCode")
-        @NotNull(message = "Material não pode ser nulo")
+        @Schema(description = "Instance of required variables of a material", example = "materialCode")
+        @NotNull(message = "Material cannot be null")
         @Valid
         MaterialInnerDTO material) {
 }

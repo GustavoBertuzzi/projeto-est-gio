@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.service.AccessTokenService;
-import br.com.hst.interniship.service.BaseResponse;
+import br.com.hst.interniship.model.BaseResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

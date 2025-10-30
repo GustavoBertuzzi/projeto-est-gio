@@ -18,4 +18,6 @@ public interface Study_HoursRepository extends JpaRepository<Study_HoursModel, L
     boolean existsByMaterial_IdMaterial(Long idMaterial);
 
     Optional<Study_HoursModel> findFirstByPersonAndMaterial(PersonModel person, MaterialModel material);
+
+    List<Study_HoursModel> findAllByPerson(PersonModel personModel);
 }

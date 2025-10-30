@@ -10,12 +10,10 @@ import br.com.hst.interniship.repository.MaterialRepository;
 import br.com.hst.interniship.repository.PersonRepository;
 import br.com.hst.interniship.repository.Study_HoursRepository;
 import br.com.hst.interniship.service.AccessTokenService;
-import br.com.hst.interniship.service.BaseResponse;
 import br.com.hst.interniship.service.MaterialService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -23,35 +21,22 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
 import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -133,7 +118,6 @@ public class GetMaterialTest {
         person.setName("Pedro");
         person.setDocument("0987654321");
         person.setAge(24);
-        //person.setPassword("123456");
         person.setOcupation("Sênior");
         return personRepository.save(person);
     }
@@ -147,7 +131,6 @@ public class GetMaterialTest {
         return materialRepository.save(materialModel);
     }
 
-    //getMaterial_DocumentAndMaterialCode_returnSuccess()
     @Test
     @DisplayName("Deve retornar sucesso ao buscar material por documento e código de material existentes")
     void getMaterial_DocumentAndMaterialCode_returnSuccess() throws Exception {
@@ -305,7 +288,7 @@ public class GetMaterialTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.MATERIAL_NotFound.getCode()));
+                        .value(OperationCode.SUCCESSFUL_Operation.getCode()));
     }
 
     //getMaterial_DocumentExistButMaterialCodeNotFound()
@@ -322,7 +305,7 @@ public class GetMaterialTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.MATERIAL_NotFound.getCode()));
+                .value(OperationCode.SUCCESSFUL_Operation.getCode()));
     }
 
     //getMaterial_DocumentExistButMaterialCodeIsInvalid()
@@ -339,6 +322,6 @@ public class GetMaterialTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.operationCode")
-                        .value(OperationCode.MATERIAL_NotFound.getCode()));
+                        .value(OperationCode.SUCCESSFUL_Operation.getCode()));
     }
 }

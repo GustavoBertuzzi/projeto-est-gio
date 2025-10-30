@@ -4,7 +4,7 @@ import br.com.hst.interniship.OperationCode.OperationCode;
 import br.com.hst.interniship.model.dto.personDTO.PersonRequestDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonGetRequestDTO;
 import br.com.hst.interniship.model.dto.personDTO.PersonDeleteDTO;
-import br.com.hst.interniship.service.BaseResponse;
+import br.com.hst.interniship.model.BaseResponse;
 import br.com.hst.interniship.service.PersonService;
 import jakarta.validation.Valid;
 import org.springframework.context.support.DefaultMessageSourceResolvable;

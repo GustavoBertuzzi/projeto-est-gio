@@ -7,19 +7,19 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record StudyHoursGetDTO (
-        @NotNull(message = "O campo 'requestID' não pode ser nulo")
-        @Schema(description = "ID único da requisição", example = "REQ-001")
-        @Size(max = 32, message = "requestID deve ter no máximo 32 caracteres")
+        @NotNull(message = "The field 'requestID' cannot be null")
+        @Schema(description = "Unique ID of the request", example = "REQ-001")
+        @Size(max = 32, message = "requestID must have at most 32 characters")
         String requestID,
 
-        @NotNull(message = "Person é obrigatório")
+        @NotNull(message = "Person is required")
         @Valid
-        @Schema(description = "Informações da pessoa")
+        @Schema(description = "Information of the person")
         StudyHoursPersonDTO person,
 
-        @NotNull(message = "Material é obrigatório")
+        @NotNull(message = "Material is required")
         @Valid
-        @Schema(description = "Informações do material")
+        @Schema(description = "Information of the material")
         StudyHoursMaterialDTO material
 ){
 }

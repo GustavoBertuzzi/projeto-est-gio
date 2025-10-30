@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record DocumentDTO(
-        @NotBlank(message = "Documento é obrigatório")
-        @Size(max = 10, message = "Documento deve ter no máximo 10 caracteres")
-        @Schema(description = "Documento único de uma pessoa em no máximo 10 caracteres", example = "1020304050")
-        @Size(max = 32, message = "O Documento deve ter no máximo 32 caracteres.")
+        @NotBlank(message = "Document is required")
+        @Size(max = 10, message = "Document must have at most 10 characters")
+        @Schema(description = "Unique document of a person with a maximum of 10 characters", example = "1020304050")
+        @Size(max = 32, message = "Document must have at most 32 characters.")
         String document
 ) {}

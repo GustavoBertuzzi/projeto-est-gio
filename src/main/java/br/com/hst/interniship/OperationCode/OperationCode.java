@@ -21,7 +21,7 @@ public enum OperationCode {
     HOURS_NotFound("51", "No study hours found for the provided parameters", HttpStatus.NOT_FOUND),
     INTERNAL_ServerError("99", "Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR),
     HOURS_MAX_RANGE("98", "The maximum number of hours has been added", HttpStatus.BAD_REQUEST),
-    VARIABLE_MAX_CHARACTER("100", "The maximum number of characters has been used", HttpStatus.BAD_REQUEST);
+    VARIABLE_MAX_CHARACTER("100", "The maximum number of characters has been used", HttpStatus.BAD_REQUEST), NO_CONTENT("204", "No content", HttpStatus.NO_CONTENT);
 
     private final String code;
     private final String description;

@@ -6,7 +6,7 @@ import br.com.hst.interniship.model.dto.rabbitMQ.RabbitMQDTO;
 import br.com.hst.interniship.rabbitMQ.AuditoryProducer;
 import br.com.hst.interniship.repository.AccessRepository;
 import br.com.hst.interniship.service.AccessTokenService;
-import br.com.hst.interniship.service.BaseResponse;
+import br.com.hst.interniship.model.BaseResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,15 +59,15 @@ public class AccessAuthController {
                     data.login(),
                     data.requestID(),
                     Map.of("login", data.login()),
-                    Map.of("status", "Sucesso na requisição de Login"),
+                    Map.of("status", "Successful Login Request"),
                     LocalDateTime.now()
             );
 
             try {
                 auditoryProducer.sendAuditory(dataDTO);
-                log.warn("Enviando mensagem com sucesso de Login para RabbitMQ (Access)");
+                log.warn("Successfully sending Login message to RabbitMQ (Access)");
             } catch (Exception exception) {
-                log.warn("Falha ao enviar mensagem de Login para RabbitMQ (Access): {}", exception.getMessage());
+                log.warn("Failed to send Login message to RabbitMQ (Access): {}", exception.getMessage());
             }
 
             return new BaseResponse(
@@ -133,20 +133,20 @@ public class AccessAuthController {
                 newAccessModel.getLogin(),
                 data.requestID(),
                 Map.of("register", newAccessModel.getLogin()),
-                Map.of("status", "Sucesso na requisição de Registro"),
+                Map.of("status", "Successful Registration Request"),
                 LocalDateTime.now()
         );
 
         try {
             auditoryProducer.sendAuditory(registerDTO);
-            log.warn("Enviando mensagem com sucesso de Registro para RabbitMQ (Access)");
+            log.warn("Successfully sending Registration message to RabbitMQ (Access)");
         } catch (Exception exception) {
-            log.warn("Falha ao enviar mensagem de Registro para RabbitMQ (Access): {}", exception.getMessage());
+            log.warn("Failed to send Registration message to RabbitMQ (Access): {}", exception.getMessage());
         }
 
 
-        log.warn("Cadastro efetuado para o usuário {}", newAccessModel.toString());
-        log.warn("Cadastro realizado com sucesso!");
+        log.warn("Registration completed for user {}", newAccessModel.toString());
+        log.warn("Registration successful!");
 
         return new BaseResponse(
                 data.requestID(),
@@ -160,8 +160,8 @@ public class AccessAuthController {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<String> handleJsonParseError(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Erro no formato JSON. Verifique se todos os campos obrigatórios estão presentes: name, document, ocupation, age. " +
-                        "Exemplo: {\"login\":\"usuario@email.com\",\"password\":\"hU37FKc802F\"");
+                .body("JSON format error. Check if all required fields are present: name, document, occupation, age. " +
+                        "Example: {\"login\":\"user@email.com\",\"password\":\"hU37FKc802F\"");
     }
 
 }

@@ -5,7 +5,7 @@ import br.com.hst.interniship.model.*;
 import br.com.hst.interniship.model.dto.*;
 import br.com.hst.interniship.repository.*;
 import br.com.hst.interniship.service.AuthService;
-import br.com.hst.interniship.service.BaseResponse;
+import br.com.hst.interniship.model.BaseResponse;
 import br.com.hst.interniship.service.Study_HoursService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -39,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
-class Study_HoursControllerTest {
+class studyHoursControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -355,7 +354,6 @@ class Study_HoursControllerTest {
             assertThat(stillExists.getHours()).isEqualTo(10.0);
         }
 
-
         @Test
         @DisplayName("Deve deletar todas as horas quando materialCode é null")
         void deveDeletarTodasHorasSemMaterialComH2() {
@@ -572,10 +570,19 @@ class Study_HoursControllerTest {
         @Test
         @DisplayName("Deve retornar erro quando requestID é nulo")
         void deveRetornarErro_RequestIdNulo() {
-            StudyHoursGetDTO dto = new StudyHoursGetDTO(null, new StudyHoursPersonDTO(person.getDocument()), new StudyHoursMaterialDTO(material.getMaterialCode()));
+            StudyHoursGetDTO dto = new StudyHoursGetDTO(
+                    null,
+                    new StudyHoursPersonDTO(person.getDocument()),
+                    new StudyHoursMaterialDTO(material.getMaterialCode())
+            );
+
             BaseResponse response = service.findStudyHours(dto);
-            assertThat(response.getOperationCode()).isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
+
+            // Verifica se o OperationCode retornado é o esperado
+            assertThat(response.getOperationCode())
+                    .isEqualTo(OperationCode.ARGUMENT_NullOrEmpty.getCode());
         }
+
 
         @Test
         @DisplayName("Deve retornar erro quando requestID é vazio")

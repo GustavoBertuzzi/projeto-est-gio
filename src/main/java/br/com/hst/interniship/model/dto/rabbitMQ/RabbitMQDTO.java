@@ -8,22 +8,22 @@ import jakarta.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 
 public record RabbitMQDTO (
-        @Schema(description = "Usuário que enviou a requisição", example = "admin")
+        @Schema(description = "User who sent the request", example = "admin")
         String user,
 
-        @Schema(description = "Requisição de ID presente nas requisições de material", example = "Java-010 ou null")
-        @NotBlank(message = "requestID não pode ser vazio")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
+        @Schema(description = "Request ID present in material requests", example = "Java-010 or null")
+        @NotBlank(message = "requestID cannot be empty")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "requestID can only contain letters, numbers, underscore, or hyphen")
         String requestID,
 
-        @Schema(description = "Requisição de Request presente nas requisições de RabbitMQ", example = "materialDTO")
-        @NotNull(message = "Request Body em RabbitMQDTO não pode ser vazio/nulo")
+        @Schema(description = "Request body present in RabbitMQ requests", example = "materialDTO")
+        @NotNull(message = "Request body in RabbitMQDTO cannot be empty/null")
         Object request,
 
-        @Schema(description = "Requisição de Response presente nas requisições de RabbitMQ")
+        @Schema(description = "Response present in RabbitMQ requests")
         Object response,
 
-        @Schema(description = "Requisição de Data presente nas requisições de RabbitMQ", example = "09-12-2025")
-        @NotNull(message = "Data em RabbitMQDTO não pode ser vazio/nulo")
+        @Schema(description = "Date present in RabbitMQ requests", example = "09-12-2025")
+        @NotNull(message = "Date in RabbitMQDTO cannot be empty/null")
         LocalDateTime date) {
 }

@@ -7,19 +7,19 @@ import jakarta.validation.constraints.Size;
 
 public record MaterialInnerDTO(
 
-        @NotBlank(message = "Nome do material não pode ser vazio ou nulo")
-        @Size(max = 50, message = "Nome do material deve ter no máximo 50 caracteres")
-        @Schema(description = "Nome do material em 50 caracteres", example = "Curso de Linguagem de Programação LUA")
-        @Size(max = 32, message = "O Nome do Material deve ter no máximo 32 caracteres.")
+        @NotBlank(message = "Material name cannot be empty or null")
+        @Size(max = 50, message = "Material name must have at most 50 characters")
+        @Schema(description = "Material name in 50 characters", example = "LUA Programming Language Course")
+        @Size(max = 32, message = "Material name must have at most 32 characters.")
         String materialName,
 
-        @NotBlank(message = "Código do Material não pode ser vazio ou nulo")
-        @Size(max = 3, message = "Código do Material deve ter no máximo 3 caracteres")
-        @Schema(description = "Código do Material em 3 caracteres", example = "LUA")
-        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "Código do Material deve conter apenas letras, números, underscore ou hífen")
+        @NotBlank(message = "Material code cannot be empty or null")
+        @Size(max = 3, message = "Material code must have at most 3 characters")
+        @Schema(description = "Material code in 3 characters", example = "LUA")
+        @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "Material code must contain only letters, numbers, underscore, or hyphen")
         String materialCode,
 
-        @NotBlank(message = "Fonte do Material não pode ser nulo ou vazio")
-        @Schema(description = "Fonte do material", example = "www.cursos-gratuitos.com.br")
+        @NotBlank(message = "Material source cannot be null or empty")
+        @Schema(description = "Source of the material", example = "www.cursos-gratuitos.com.br")
         String source
 ) {}

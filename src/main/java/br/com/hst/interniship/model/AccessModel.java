@@ -24,17 +24,15 @@ import java.util.List;
 @EqualsAndHashCode
 @Builder
 public class AccessModel implements UserDetails {
-    /*id_access(gerado pelo banco ao realizar insert, unico)
-    login(unico entre todos, tamanho máximo 20, não pode ser nulo)
-    password(não pode ser nulo, não deve ser salvo em claro)*/
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id_access")
     private Long idAccess;
 
-    @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 50, message = "Nome deve ter no máximo 50 caracteres")
-    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Nome deve ter apenas letras")
+    @NotBlank(message = "Login is required")
+    @Size(max = 50, message = "Login can have at most 50 characters")
+    @Pattern(regexp = "^[A-Za-zÀ-ÿ\\s]+$", message = "Login can contain only letters")
     @Column(name="login", unique = true)
     private String login;
 
@@ -43,14 +41,13 @@ public class AccessModel implements UserDetails {
     private String password;
 
     @Column(nullable = false)
-    @Schema(description = "Requisição de ID presente nas requisições de register", example = "Java-010")
-    @NotBlank(message = "requestID não pode ser vazio")
-    @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "O requestID só pode conter letras, números, underscore ou hífen")
+    @Schema(description = "Request ID present in registration requests", example = "Java-010")
+    @NotBlank(message = "requestID cannot be empty")
+    @Pattern(regexp = "^[\\p{L}\\p{N}_-]+$", message = "requestID can contain only letters, numbers, underscore or hyphen")
     @Valid
     private String requestID;
 
-
-    //Implementação USERDETAILS
+    // UserDetails implementation
     @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -86,6 +83,4 @@ public class AccessModel implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
-
-
 }
